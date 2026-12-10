@@ -24,7 +24,7 @@ import {
 /* FIREBASE CONFIGURATION */
 
 const firebaseConfig = {
-    apiKey: "YOUR_EXISTING_FIREBASE_API_KEY",
+    apiKey: "AIzaSyDoYJUIQTBppnUvsOpYUekUjEXddvmASPo",
     authDomain: "findit-smart-lost-found.firebaseapp.com",
     projectId: "findit-smart-lost-found",
     storageBucket: "findit-smart-lost-found.firebasestorage.app",
