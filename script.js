@@ -1,5 +1,7 @@
+
 /* ==============================
    FINDIT - SMART LOST & FOUND
+   FIRESTORE VERSION
    ============================== */
 
 
@@ -7,30 +9,18 @@
 
 function searchItems() {
 
-    const searchInput =
-        document.getElementById("searchInput");
-
-    const search =
-        searchInput.value.toLowerCase().trim();
-
-    const cards =
-        document.querySelectorAll(".item-card");
+    const searchInput = document.getElementById("searchInput");
+    const search = searchInput.value.toLowerCase().trim();
+    const cards = document.querySelectorAll(".item-card");
 
     cards.forEach(function(card) {
 
-        const nameElement =
-            card.querySelector("h3");
-
+        const nameElement = card.querySelector("h3");
         if (!nameElement) return;
 
-        const name =
-            nameElement.innerText.toLowerCase();
+        const name = nameElement.innerText.toLowerCase();
 
-        if (name.includes(search)) {
-            card.style.display = "flex";
-        } else {
-            card.style.display = "none";
-        }
+        card.style.display = name.includes(search) ? "flex" : "none";
 
     });
 
@@ -41,37 +31,28 @@ function searchItems() {
 
 function filterItems() {
 
-    const filterElement =
-        document.getElementById("filter");
-
-    const filter =
-        filterElement.value;
-
-    const cards =
-        document.querySelectorAll(".item-card");
+    const filter = document.getElementById("filter").value;
+    const cards = document.querySelectorAll(".item-card");
 
     cards.forEach(function(card) {
 
-        const type =
-            card.getAttribute("data-type");
+        const type = card.getAttribute("data-type");
 
-        if (filter === "all" || filter === type) {
-            card.style.display = "flex";
-        } else {
-            card.style.display = "none";
-        }
+        card.style.display =
+            (filter === "all" || filter === type)
+                ? "flex"
+                : "none";
 
     });
 
 }
 
 
-/* SEARCH BUTTON FROM HERO */
+/* HERO SEARCH */
 
 function focusSearch() {
 
-    const searchInput =
-        document.getElementById("searchInput");
+    const searchInput = document.getElementById("searchInput");
 
     searchInput.focus();
 
@@ -88,11 +69,10 @@ function focusSearch() {
 function viewItem(itemName) {
 
     alert(
-        "📦 ITEM DETAILS\n\n" +
+        "ITEM DETAILS\n\n" +
         "Item: " + itemName +
-        "\n\nStatus: Reported" +
-        "\n\nFindIt helps connect this item " +
-        "with its rightful owner."
+        "\nStatus: Reported" +
+        "\n\nFindIt helps connect this item with its rightful owner."
     );
 
 }
@@ -103,7 +83,7 @@ function viewItem(itemName) {
 function showMatch() {
 
     alert(
-        "🔎 POSSIBLE MATCH FOUND!\n\n" +
+        "POSSIBLE MATCH FOUND!\n\n" +
         "Item: Black Wallet\n" +
         "Location: Computer Lab\n\n" +
         "Please verify ownership before claiming."
@@ -116,15 +96,9 @@ function showMatch() {
 
 function reportLost() {
 
-    const type =
-        document.getElementById("itemType");
+    document.getElementById("itemType").value = "lost";
 
-    type.value = "lost";
-
-    const section =
-        document.getElementById("reportSection");
-
-    section.scrollIntoView({
+    document.getElementById("reportSection").scrollIntoView({
         behavior: "smooth",
         block: "start"
     });
@@ -136,15 +110,9 @@ function reportLost() {
 
 function reportFound() {
 
-    const type =
-        document.getElementById("itemType");
+    document.getElementById("itemType").value = "found";
 
-    type.value = "found";
-
-    const section =
-        document.getElementById("reportSection");
-
-    section.scrollIntoView({
+    document.getElementById("reportSection").scrollIntoView({
         behavior: "smooth",
         block: "start"
     });
@@ -152,186 +120,33 @@ function reportFound() {
 }
 
 
-/* ==============================
-   LOCAL STORAGE
-   ============================== */
-
-function getSavedItems() {
-
-    return JSON.parse(
-        localStorage.getItem("finditItems")
-    ) || [];
-
-}
-
-
-function saveItem(item) {
-
-    const items =
-        getSavedItems();
-
-    items.push(item);
-
-    localStorage.setItem(
-        "finditItems",
-        JSON.stringify(items)
-    );
-
-}
-
-
-/* ==============================
-   CLAIM ITEM
-   ============================== */
+/* CLAIM ITEM */
 
 function claimItem(itemName) {
 
-    const userName =
-        prompt(
-            "🤝 CLAIM ITEM\n\n" +
-            "Item: " + itemName +
-            "\n\nEnter your name:"
-        );
+    const userName = prompt(
+        "CLAIM ITEM\n\nItem: " + itemName +
+        "\n\nEnter your name:"
+    );
 
-    if (!userName) {
-        return;
-    }
-
-
-    const contact =
-        prompt(
-            "Enter your contact information:\n" +
-            "(Email or phone number)"
-        );
-
-    if (!contact) {
-        return;
-    }
-
+    if (!userName) return;
 
     alert(
-        "✅ CLAIM REQUEST CREATED!\n\n" +
+        "CLAIM REQUEST NOTED!\n\n" +
         "Item: " + itemName +
         "\nName: " + userName +
-        "\nContact: " + contact +
-        "\n\nThe request can be reviewed by the item reporter."
+        "\n\nPlease contact the school staff or item reporter " +
+        "through a safe school-approved channel."
     );
 
 }
 
 
-/* ==============================
-   ADD NEW ITEM
-   ============================== */
-
-function addNewItem(
-    type,
-    name,
-    location,
-    description
-) {
-
-    const itemsContainer =
-        document.getElementById("itemsContainer");
-
-    if (!itemsContainer) return;
-
-
-    const card =
-        document.createElement("div");
-
-    card.className = "item-card";
-
-    card.setAttribute(
-        "data-type",
-        type
-    );
-
-
-    const statusText =
-        type === "lost"
-            ? "Lost"
-            : "Found";
-
-
-    const statusIcon =
-        type === "lost"
-            ? "🔴"
-            : "🟢";
-
-
-    const itemIcon =
-        type === "lost"
-            ? "📦"
-            : "🔎";
-
-
-    let buttons =
-        "<button onclick=\"viewItem('" +
-        escapeQuotes(name) +
-        "')\">" +
-        "View Details" +
-        "</button>";
-
-
-    if (type === "found") {
-
-        buttons +=
-            "<button class=\"claim-btn\" " +
-            "onclick=\"claimItem('" +
-            escapeQuotes(name) +
-            "')\">" +
-            "🤝 Claim Item" +
-            "</button>";
-
-    }
-
-
-    card.innerHTML =
-
-        "<div class=\"item-icon\">" +
-        itemIcon +
-        "</div>" +
-
-        "<div class=\"item-info\">" +
-
-        "<h3>" +
-        escapeHTML(name) +
-        "</h3>" +
-
-        "<span class=\"status " +
-        type +
-        "\">" +
-        statusIcon +
-        " " +
-        statusText +
-        "</span>" +
-
-        "<p>📍 " +
-        escapeHTML(location) +
-        "</p>" +
-
-        "<p>" +
-        escapeHTML(description) +
-        "</p>" +
-
-        buttons +
-
-        "</div>";
-
-
-    itemsContainer.appendChild(card);
-
-}
-
-
-/* ==============================
-   SECURITY HELPERS
-   ============================== */
+/* SECURITY HELPERS */
 
 function escapeHTML(text) {
 
-    return text
+    return String(text || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -343,7 +158,7 @@ function escapeHTML(text) {
 
 function escapeQuotes(text) {
 
-    return text
+    return String(text || "")
         .replace(/\\/g, "\\\\")
         .replace(/'/g, "\\'")
         .replace(/"/g, "&quot;");
@@ -351,191 +166,235 @@ function escapeQuotes(text) {
 }
 
 
-/* ==============================
-   LOAD SAVED ITEMS
-   ============================== */
+/* ADD ITEM CARD */
 
-function loadSavedItems() {
+function addNewItem(type, name, location, description) {
 
-    const items =
-        getSavedItems();
+    const itemsContainer = document.getElementById("itemsContainer");
 
-    items.forEach(function(item) {
+    if (!itemsContainer) return;
 
-        addNewItem(
-            item.type,
-            item.name,
-            item.location,
-            item.description
-        );
+    const card = document.createElement("div");
 
-    });
+    card.className = "item-card";
+    card.setAttribute("data-type", type);
+
+    const statusText = type === "lost" ? "Lost" : "Found";
+    const statusIcon = type === "lost" ? "🔴" : "🟢";
+    const itemIcon = type === "lost" ? "📦" : "🔎";
+
+    let buttons =
+        "<button onclick=\"viewItem('" +
+        escapeQuotes(name) +
+        "')\">View Details</button>";
+
+    if (type === "found") {
+
+        buttons +=
+            "<button class=\"claim-btn\" onclick=\"claimItem('" +
+            escapeQuotes(name) +
+            "')\">🤝 Claim Item</button>";
+
+    }
+
+    card.innerHTML =
+
+        "<div class=\"item-icon\">" +
+        itemIcon +
+        "</div>" +
+
+        "<div class=\"item-info\">" +
+
+        "<h3>" + escapeHTML(name) + "</h3>" +
+
+        "<span class=\"status " + escapeHTML(type) + "\">" +
+        statusIcon + " " + statusText +
+        "</span>" +
+
+        "<p>📍 " + escapeHTML(location) + "</p>" +
+
+        "<p>" + escapeHTML(description) + "</p>" +
+
+        buttons +
+
+        "</div>";
+
+    itemsContainer.appendChild(card);
 
 }
 
 
-/* ==============================
-   PAGE LOAD
-   ============================== */
+/* LOAD ITEMS FROM FIRESTORE */
 
-document.addEventListener(
-    "DOMContentLoaded",
-    function() {
+async function loadFirestoreItems() {
 
+    const itemsContainer = document.getElementById("itemsContainer");
 
-        loadSavedItems();
+    if (!itemsContainer) return;
 
+    try {
 
-        /* SEARCH WITH ENTER */
-
-        const searchInput =
-            document.getElementById(
-                "searchInput"
-            );
-
-
-        if (searchInput) {
-
-            searchInput.addEventListener(
-                "keyup",
-                function(event) {
-
-                    if (event.key === "Enter") {
-
-                        searchItems();
-
-                    }
-
-                }
-            );
-
+        if (typeof window.finditLoadItems !== "function") {
+            throw new Error("Firestore connection is not ready.");
         }
 
+        const items = await window.finditLoadItems();
 
-        /* REPORT FORM */
+        items.forEach(function(item) {
 
-        const reportForm =
-            document.getElementById(
-                "reportForm"
+            addNewItem(
+                item.type,
+                item.name,
+                item.location,
+                item.description
             );
 
+        });
 
-        if (reportForm) {
+        console.log("Firestore items loaded:", items.length);
 
-            reportForm.addEventListener(
-                "submit",
-                function(event) {
+    } catch (error) {
 
-                    event.preventDefault();
+        console.error("Firestore loading error:", error);
 
-
-                    const type =
-                        document.getElementById(
-                            "itemType"
-                        ).value;
-
-
-                    const name =
-                        document.getElementById(
-                            "itemName"
-                        ).value.trim();
-
-
-                    const location =
-                        document.getElementById(
-                            "itemLocation"
-                        ).value.trim();
-
-
-                    const description =
-                        document.getElementById(
-                            "itemDescription"
-                        ).value.trim();
-
-
-                    const contactName =
-                        document.getElementById(
-                            "contactName"
-                        ).value.trim();
-
-
-                    const contactInfo =
-                        document.getElementById(
-                            "contactInfo"
-                        ).value.trim();
-
-
-                    if (
-                        !type ||
-                        !name ||
-                        !location ||
-                        !description ||
-                        !contactName ||
-                        !contactInfo
-                    ) {
-
-                        alert(
-                            "⚠️ Please fill all required fields."
-                        );
-
-                        return;
-
-                    }
-
-
-                    const newItem = {
-
-                        type: type,
-
-                        name: name,
-
-                        location: location,
-
-                        description: description,
-
-                        contactName: contactName,
-
-                        contactInfo: contactInfo
-
-                    };
-
-
-                    saveItem(newItem);
-
-
-                    addNewItem(
-                        type,
-                        name,
-                        location,
-                        description
-                    );
-
-
-                    alert(
-                        "✅ REPORT SUBMITTED!\n\n" +
-                        "Your " +
-                        (type === "lost"
-                            ? "lost"
-                            : "found") +
-                        " item has been saved successfully."
-                    );
-
-
-                    reportForm.reset();
-
-
-                    document
-                        .getElementById("itemsContainer")
-                        .lastElementChild
-                        .scrollIntoView({
-                            behavior: "smooth",
-                            block: "center"
-                        });
-
-                }
-            );
-
-        }
+        alert(
+            "Could not load online items.\n" +
+            "Please refresh the website and try again."
+        );
 
     }
-);
+
+}
+
+
+/* PAGE LOAD */
+
+document.addEventListener("DOMContentLoaded", function() {
+
+
+    /* LOAD ONLINE ITEMS */
+
+    loadFirestoreItems();
+
+
+    /* SEARCH WITH ENTER */
+
+    const searchInput = document.getElementById("searchInput");
+
+    if (searchInput) {
+
+        searchInput.addEventListener("keyup", function(event) {
+
+            if (event.key === "Enter") {
+                searchItems();
+            }
+
+        });
+
+    }
+
+
+    /* REPORT FORM */
+
+    const reportForm = document.getElementById("reportForm");
+
+    if (reportForm) {
+
+        reportForm.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const type = document.getElementById("itemType").value;
+
+            const name = document.getElementById("itemName").value.trim();
+
+            const location = document.getElementById("itemLocation").value.trim();
+
+            const description = document.getElementById("itemDescription").value.trim();
+
+            const contactName = document.getElementById("contactName").value.trim();
+
+            const contactInfo = document.getElementById("contactInfo").value.trim();
+
+
+            if (
+                !type ||
+                !name ||
+                !location ||
+                !description ||
+                !contactName ||
+                !contactInfo
+            ) {
+
+                alert("Please fill all required fields.");
+                return;
+
+            }
+
+
+            if (
+                typeof window.finditSaveItem !== "function"
+            ) {
+
+                alert("Firestore is not ready. Please refresh the page.");
+                return;
+
+            }
+
+
+            try {
+
+                alert("Submitting your report...");
+
+                await window.finditSaveItem({
+
+                    type: type,
+                    name: name,
+                    location: location,
+                    description: description
+
+                });
+
+
+                addNewItem(
+                    type,
+                    name,
+                    location,
+                    description
+                );
+
+
+                alert(
+                    "REPORT SUBMITTED SUCCESSFULLY!\n\n" +
+                    "Your " + type + " item has been saved online."
+                );
+
+
+                reportForm.reset();
+
+
+                document.getElementById("itemsContainer")
+                    .lastElementChild
+                    .scrollIntoView({
+                        behavior: "smooth",
+                        block: "center"
+                    });
+
+
+            } catch (error) {
+
+                console.error("Report submission error:", error);
+
+                alert(
+                    "REPORT FAILED!\n\n" +
+                    error.message +
+                    "\n\nPlease check that you are logged in."
+                );
+
+            }
+
+        });
+
+    }
+
+});
