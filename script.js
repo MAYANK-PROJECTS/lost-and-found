@@ -1,12 +1,26 @@
 
 /* =====================================
    FINDIT - MAIN JAVASCRIPT
-   PRIVATE CONTACT + CLAIM + RETURN SYSTEM
+   PROFESSIONAL NOTIFICATIONS
+   PRIVATE CONTACT + CLAIM + RETURN
 ===================================== */
 
 let currentFilter = "all";
 let loadedFirestoreIds = new Set();
 let firebaseItemsLoaded = false;
+
+
+/* =====================================
+   NOTIFICATION HELPER
+===================================== */
+
+function showNotification(title, message, type = "success") {
+    if (typeof window.showFinditNotification === "function") {
+        window.showFinditNotification(title, message, type);
+    } else {
+        console.log(title + ": " + message);
+    }
+}
 
 
 /* =====================================
@@ -238,9 +252,13 @@ async function loadMyReports() {
 
         container.textContent = "Unable to load your reports.";
 
-        if (message) {
-            message.textContent = error.message;
-        }
+        if (message) message.textContent = error.message;
+
+        showNotification(
+            "Loading Failed",
+            "Unable to load your reports.",
+            "error"
+        );
     }
 }
 
@@ -278,7 +296,6 @@ function renderMyReportItems(reports) {
         );
 
         const type = item.type === "found" ? "found" : "lost";
-
         const returned = item.status === "returned";
 
         const status = returned
@@ -331,7 +348,11 @@ function renderMyReportItems(reports) {
 async function markItemAsReturned(itemId, button) {
 
     if (typeof window.finditMarkAsReturned !== "function") {
-        alert("Firebase return service is not ready.");
+        showNotification(
+            "Service Unavailable",
+            "Firebase return service is not ready.",
+            "error"
+        );
         return;
     }
 
@@ -352,7 +373,11 @@ async function markItemAsReturned(itemId, button) {
 
         await window.finditMarkAsReturned(itemId);
 
-        alert("Success! Item marked as returned.");
+        showNotification(
+            "Item Returned Successfully!",
+            "The item has been marked as returned.",
+            "success"
+        );
 
         await loadMyReports();
 
@@ -371,9 +396,10 @@ async function markItemAsReturned(itemId, button) {
 
         console.error("Return Error:", error);
 
-        alert(
-            "Unable to mark item as returned.\n\n" +
-            error.message
+        showNotification(
+            "Update Failed",
+            error.message || "Unable to mark item as returned.",
+            "error"
         );
 
         if (button) {
@@ -491,10 +517,10 @@ function focusSearch() {
 
 function viewItem(itemName) {
 
-    alert(
-        "ITEM DETAILS\n\n" +
-        "Item: " + itemName +
-        "\n\nFor more information, contact your school staff."
+    showNotification(
+        "Item Details",
+        "Item: " + itemName + ". Please contact school staff for verification.",
+        "success"
     );
 }
 
@@ -505,10 +531,10 @@ function viewItem(itemName) {
 
 function showMatch() {
 
-    alert(
-        "POSSIBLE MATCH FOUND!\n\n" +
-        "FindIt has identified a possible matching item.\n\n" +
-        "Please verify the item with school staff before claiming."
+    showNotification(
+        "Possible Match Found!",
+        "Please verify the matching item with school staff before claiming.",
+        "success"
     );
 }
 
@@ -520,16 +546,20 @@ function showMatch() {
 async function claimItem(item) {
 
     if (!item || typeof item !== "object" || !item.id) {
-        alert(
-            "DEMO ITEM\n\n" +
-            "This sample item cannot receive real claim requests.\n\n" +
-            "Try an item reported through FindIt."
+        showNotification(
+            "Demo Item",
+            "This sample item cannot receive real claim requests.",
+            "error"
         );
         return;
     }
 
     if (typeof window.finditCreateClaim !== "function") {
-        alert("Firebase is not ready. Please try again.");
+        showNotification(
+            "Service Unavailable",
+            "Firebase is not ready. Please try again.",
+            "error"
+        );
         return;
     }
 
@@ -547,16 +577,21 @@ async function claimItem(item) {
             id: item.id
         });
 
-        alert(
-            "SUCCESS!\n\n" +
-            "Your claim request has been sent.\n\n" +
-            "Check its status in Claim Requests."
+        showNotification(
+            "Claim Request Sent!",
+            "Your request has been sent successfully. Check Claim Requests for updates.",
+            "success"
         );
 
     } catch (error) {
 
         console.error("Claim Error:", error);
-        alert("CLAIM REQUEST ERROR\n\n" + error.message);
+
+        showNotification(
+            "Claim Request Failed",
+            error.message || "Unable to send your claim request.",
+            "error"
+        );
     }
 }
 
@@ -788,6 +823,12 @@ async function loadClaimRequests() {
         sentContainer.textContent = "Unable to load your requests.";
 
         if (message) message.textContent = error.message;
+
+        showNotification(
+            "Unable to Load Requests",
+            "Please try refreshing your claim requests.",
+            "error"
+        );
     }
 }
 
@@ -937,7 +978,11 @@ function renderSentClaims(claims) {
 async function viewAcceptedContact(claimId) {
 
     if (typeof window.finditGetAcceptedContact !== "function") {
-        alert("Contact service is not ready.");
+        showNotification(
+            "Contact Unavailable",
+            "Contact service is not ready.",
+            "error"
+        );
         return;
     }
 
@@ -956,9 +1001,10 @@ async function viewAcceptedContact(claimId) {
 
         console.error("Contact access error:", error);
 
-        alert(
-            "CONTACT ACCESS ERROR\n\n" +
-            error.message
+        showNotification(
+            "Contact Access Denied",
+            error.message || "Unable to access private contact details.",
+            "error"
         );
     }
 }
@@ -971,7 +1017,11 @@ async function viewAcceptedContact(claimId) {
 async function updateClaimStatus(claimId, status) {
 
     if (typeof window.finditUpdateClaimStatus !== "function") {
-        alert("Firebase is not ready.");
+        showNotification(
+            "Service Unavailable",
+            "Firebase is not ready.",
+            "error"
+        );
         return;
     }
 
@@ -989,7 +1039,19 @@ async function updateClaimStatus(claimId, status) {
 
         await window.finditUpdateClaimStatus(claimId, status);
 
-        alert("Request " + status.toUpperCase() + " successfully!");
+        if (status === "accepted") {
+            showNotification(
+                "Claim Accepted!",
+                "The claim request has been accepted successfully.",
+                "success"
+            );
+        } else {
+            showNotification(
+                "Claim Rejected",
+                "The claim request has been rejected.",
+                "success"
+            );
+        }
 
         await loadClaimRequests();
 
@@ -997,7 +1059,11 @@ async function updateClaimStatus(claimId, status) {
 
         console.error("Status update error:", error);
 
-        alert("Unable to update request.\n\n" + error.message);
+        showNotification(
+            "Request Update Failed",
+            error.message || "Unable to update claim request.",
+            "error"
+        );
     }
 }
 
@@ -1132,12 +1198,20 @@ document.addEventListener("DOMContentLoaded", function () {
                 !contactName ||
                 !contactInfo
             ) {
-                alert("Please fill all the fields.");
+                showNotification(
+                    "Missing Information",
+                    "Please fill in all the required fields.",
+                    "error"
+                );
                 return;
             }
 
             if (typeof window.finditSaveItem !== "function") {
-                alert("Firebase is not ready. Please try again.");
+                showNotification(
+                    "Service Unavailable",
+                    "Firebase is not ready. Please try again.",
+                    "error"
+                );
                 return;
             }
 
@@ -1145,8 +1219,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 'button[type="submit"]'
             );
 
-            submitButton.disabled = true;
-            submitButton.textContent = "Submitting...";
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = "Submitting...";
+            }
 
             try {
 
@@ -1173,7 +1249,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 reportForm.reset();
 
-                alert("Your item has been reported successfully!");
+                showNotification(
+                    "Report Submitted Successfully!",
+                    "Your " + type + " item report has been saved in FindIt.",
+                    "success"
+                );
 
                 openItems(type);
 
@@ -1181,15 +1261,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 console.error("Report error:", error);
 
-                alert(
-                    "Unable to submit report.\n\n" +
-                    error.message
+                showNotification(
+                    "Report Submission Failed",
+                    error.message || "Unable to submit your report.",
+                    "error"
                 );
 
             } finally {
 
-                submitButton.disabled = false;
-                submitButton.textContent = "🚀 Submit Report";
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = "🚀 Submit Report";
+                }
             }
         });
     }
@@ -1207,11 +1290,20 @@ document.addEventListener("DOMContentLoaded", function () {
                     await window.finditLogout();
                 } catch (error) {
                     console.error("Logout error:", error);
-                    alert("Unable to logout. Please try again.");
+
+                    showNotification(
+                        "Logout Failed",
+                        error.message || "Unable to logout. Please try again.",
+                        "error"
+                    );
                 }
 
             } else {
-                alert("Firebase authentication is not ready.");
+                showNotification(
+                    "Service Unavailable",
+                    "Firebase authentication is not ready.",
+                    "error"
+                );
             }
         });
     }
@@ -1249,5 +1341,6 @@ window.reportFound = reportFound;
 window.updateUserInterface = updateUserInterface;
 
 
+console.log("FindIt Professional Notification System Ready!");
 console.log("FindIt Private Contact Interface Ready!");
 console.log("FindIt Mark as Returned Interface Ready!");
