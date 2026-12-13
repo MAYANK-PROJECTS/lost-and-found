@@ -13,7 +13,6 @@ import {
     query,
     where,
     doc,
-    updateDoc,
     runTransaction
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
@@ -66,9 +65,7 @@ function showAuthMessage(message) {
 /* SIGNUP */
 
 if (signupForm) {
-
     signupForm.addEventListener("submit", async function (event) {
-
         event.preventDefault();
 
         const name = document.getElementById("signupName").value.trim();
@@ -76,7 +73,6 @@ if (signupForm) {
         const password = document.getElementById("signupPassword").value;
 
         try {
-
             showAuthMessage("Creating your account...");
 
             const result = await createUserWithEmailAndPassword(
@@ -95,74 +91,56 @@ if (signupForm) {
             signupForm.reset();
 
         } catch (error) {
-
             console.error("Signup Error:", error);
             showAuthMessage("Signup Error: " + error.message);
-
         }
-
     });
-
 }
 
 
 /* LOGIN */
 
 if (loginForm) {
-
     loginForm.addEventListener("submit", async function (event) {
-
         event.preventDefault();
 
         const email = document.getElementById("loginEmail").value.trim();
         const password = document.getElementById("loginPassword").value;
 
         try {
-
             showAuthMessage("Logging in...");
 
-            await signInWithEmailAndPassword(
-                auth, email, password
-            );
+            await signInWithEmailAndPassword(auth, email, password);
 
             showAuthMessage("Login successful!");
             loginForm.reset();
 
         } catch (error) {
-
             console.error("Login Error:", error);
             showAuthMessage("Login Error: " + error.message);
-
         }
-
     });
-
 }
 
 
 /* LOGOUT */
 
 window.finditLogout = async function () {
-
     await signOut(auth);
-
     showAuthMessage("You have logged out successfully.");
-
 };
 
 
 /* AUTH STATE */
 
 onAuthStateChanged(auth, function (user) {
-
     if (typeof window.updateUserInterface === "function") {
         window.updateUserInterface(user);
     }
-
 });
 
 
-/* SAVE ITEM */
+/* SAVE ITEM + PRIVATE CONTACT */
 
 window.finditSaveItem = async function (item) {
 
@@ -170,22 +148,47 @@ window.finditSaveItem = async function (item) {
         throw new Error("Please login before reporting an item.");
     }
 
-    const result = await addDoc(
-        collection(db, "items"),
-        {
-            type: item.type,
-            name: item.name,
-            location: item.location,
-            description: item.description,
-            ownerUid: auth.currentUser.uid,
-            createdAt: serverTimestamp()
-        }
-    );
+    if (
+        !item ||
+        !item.name ||
+        !item.type ||
+        !item.contactName ||
+        !item.contactInfo
+    ) {
+        throw new Error("Please provide all item and contact details.");
+    }
 
-    console.log("Item saved:", result.id);
+    const user = auth.currentUser;
 
-    return result.id;
+    const itemRef = doc(collection(db, "items"));
+    const contactRef = doc(db, "itemContacts", itemRef.id);
 
+    const batch = await import(
+        "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js"
+    ).then(module => module.writeBatch(db));
+
+    batch.set(itemRef, {
+        type: item.type,
+        name: item.name,
+        location: item.location,
+        description: item.description,
+        ownerUid: user.uid,
+        createdAt: serverTimestamp()
+    });
+
+    batch.set(contactRef, {
+        itemId: itemRef.id,
+        ownerUid: user.uid,
+        contactName: item.contactName,
+        contactInfo: item.contactInfo,
+        createdAt: serverTimestamp()
+    });
+
+    await batch.commit();
+
+    console.log("Item and private contact saved:", itemRef.id);
+
+    return itemRef.id;
 };
 
 
@@ -193,23 +196,16 @@ window.finditSaveItem = async function (item) {
 
 window.finditLoadItems = async function () {
 
-    if (!auth.currentUser) {
-        return [];
-    }
+    if (!auth.currentUser) return [];
 
-    const snapshot = await getDocs(
-        collection(db, "items")
-    );
+    const snapshot = await getDocs(collection(db, "items"));
 
     return snapshot.docs.map(function (document) {
-
         return {
             id: document.id,
             ...document.data()
         };
-
     });
-
 };
 
 
@@ -228,10 +224,7 @@ window.finditCreateClaim = async function (item) {
     }
 
     const itemRef = doc(db, "items", item.id);
-
-    // One request document per item and claimant
     const claimId = item.id + "_" + user.uid;
-
     const claimRef = doc(db, "claims", claimId);
 
     return await runTransaction(db, async function (transaction) {
@@ -252,23 +245,25 @@ window.finditCreateClaim = async function (item) {
             throw new Error("You cannot claim your own item.");
         }
 
+        if (itemData.claimed === true) {
+            throw new Error("This item has already been claimed.");
+        }
+
         const claimSnapshot = await transaction.get(claimRef);
 
         if (claimSnapshot.exists()) {
-
             const oldStatus = claimSnapshot.data().status;
 
             if (oldStatus === "pending") {
-                throw new Error("You already have a pending request for this item.");
+                throw new Error("You already have a pending request.");
             }
 
             if (oldStatus === "accepted") {
-                throw new Error("Your claim for this item has already been accepted.");
+                throw new Error("Your claim has already been accepted.");
             }
-
         }
 
-        const claimData = {
+        transaction.set(claimRef, {
             itemId: item.id,
             itemName: itemData.name,
             claimantUid: user.uid,
@@ -276,14 +271,10 @@ window.finditCreateClaim = async function (item) {
             ownerUid: itemData.ownerUid,
             status: "pending",
             createdAt: serverTimestamp()
-        };
-
-        transaction.set(claimRef, claimData);
+        });
 
         return claimId;
-
     });
-
 };
 
 
@@ -310,36 +301,29 @@ window.finditLoadMyClaims = async function () {
     );
 
     const [sentSnapshot, receivedSnapshot] = await Promise.all([
-
         getDocs(sentQuery),
         getDocs(receivedQuery)
-
     ]);
 
     const claims = [];
 
     sentSnapshot.forEach(function (document) {
-
         claims.push({
             id: document.id,
             ...document.data(),
             requestType: "sent"
         });
-
     });
 
     receivedSnapshot.forEach(function (document) {
-
         claims.push({
             id: document.id,
             ...document.data(),
             requestType: "received"
         });
-
     });
 
     return claims;
-
 };
 
 
@@ -355,10 +339,6 @@ window.finditUpdateClaimStatus = async function (claimId, status) {
 
     if (!["accepted", "rejected"].includes(status)) {
         throw new Error("Invalid claim status.");
-    }
-
-    if (!claimId) {
-        throw new Error("Claim request ID is missing.");
     }
 
     const claimRef = doc(db, "claims", claimId);
@@ -381,6 +361,25 @@ window.finditUpdateClaimStatus = async function (claimId, status) {
             throw new Error("This request has already been processed.");
         }
 
+        if (status === "accepted") {
+
+            const itemRef = doc(db, "items", claimData.itemId);
+            const itemSnapshot = await transaction.get(itemRef);
+
+            if (!itemSnapshot.exists()) {
+                throw new Error("Item no longer exists.");
+            }
+
+            if (itemSnapshot.data().claimed === true) {
+                throw new Error("This item has already been claimed.");
+            }
+
+            transaction.update(itemRef, {
+                claimed: true,
+                claimedBy: claimData.claimantUid
+            });
+        }
+
         transaction.update(claimRef, {
             status: status,
             reviewedAt: serverTimestamp()
@@ -391,8 +390,56 @@ window.finditUpdateClaimStatus = async function (claimId, status) {
     console.log("Claim status updated:", status);
 
     return true;
-
 };
 
 
-console.log("FindIt Claim System Ready!");
+/* GET CONTACT DETAILS AFTER ACCEPTANCE */
+
+window.finditGetAcceptedContact = async function (claimId) {
+
+    const user = auth.currentUser;
+
+    if (!user) {
+        throw new Error("Please login first.");
+    }
+
+    const claimRef = doc(db, "claims", claimId);
+    const claimSnapshot = await getDoc(claimRef);
+
+    if (!claimSnapshot.exists()) {
+        throw new Error("Claim request not found.");
+    }
+
+    const claim = claimSnapshot.data();
+
+    if (
+        claim.status !== "accepted" ||
+        (
+            claim.ownerUid !== user.uid &&
+            claim.claimantUid !== user.uid
+        )
+    ) {
+        throw new Error("Contact details are not available for this request.");
+    }
+
+    const contactRef = doc(db, "itemContacts", claim.itemId);
+    const contactSnapshot = await getDoc(contactRef);
+
+    if (!contactSnapshot.exists()) {
+        throw new Error("Contact details not found.");
+    }
+
+    const contact = contactSnapshot.data();
+
+    if (contact.ownerUid !== claim.ownerUid) {
+        throw new Error("Contact verification failed.");
+    }
+
+    return {
+        contactName: contact.contactName,
+        contactInfo: contact.contactInfo
+    };
+};
+
+
+console.log("FindIt Private Contact System Ready!");
