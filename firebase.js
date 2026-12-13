@@ -438,6 +438,34 @@ window.finditGetAcceptedContact = async function (claimId) {
     return {
         contactName: contact.contactName,
         contactInfo: contact.contactInfo
+        
+/* LOAD MY REPORTED ITEMS */
+
+window.finditLoadMyReports = async function () {
+
+    const user = auth.currentUser;
+
+    if (!user) {
+        throw new Error("Please login to view your reports.");
+    }
+
+    const reportsQuery = query(
+        collection(db, "items"),
+        where("ownerUid", "==", user.uid)
+    );
+
+    const snapshot = await getDocs(reportsQuery);
+
+    return snapshot.docs.map(function (document) {
+        return {
+            id: document.id,
+            ...document.data()
+        };
+    });
+};
+
+console.log("FindIt My Reports System Ready!");
+
     };
 };
 
