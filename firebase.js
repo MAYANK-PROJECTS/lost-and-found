@@ -1,7 +1,12 @@
 
+/* =====================================
+   FINDIT - FIREBASE CONNECTION
+   ===================================== */
+
 import {
     initializeApp
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+
 
 import {
     getFirestore,
@@ -10,6 +15,7 @@ import {
     getDocs,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+
 
 import {
     getAuth,
@@ -21,192 +27,282 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
 
-/* FIREBASE CONFIGURATION */
+
+/* =====================================
+   FIREBASE CONFIGURATION
+   ===================================== */
 
 const firebaseConfig = {
+
     apiKey: "AIzaSyDoYJUIQTBppnUvsOpYUekUjEXddvmASPo",
+
     authDomain: "findit-smart-lost-found.firebaseapp.com",
+
     projectId: "findit-smart-lost-found",
+
     storageBucket: "findit-smart-lost-found.firebasestorage.app",
+
     messagingSenderId: "709134542050",
+
     appId: "1:709134542050:web:e01acb9804449a6a676abb",
+
     measurementId: "G-52NGP78H50"
+
 };
 
 
-/* INITIALIZE FIREBASE */
+
+/* =====================================
+   INITIALIZE FIREBASE
+   ===================================== */
 
 const app = initializeApp(firebaseConfig);
 
-export const db = getFirestore(app);
+const db = getFirestore(app);
 
-export const auth = getAuth(app);
+const auth = getAuth(app);
 
 console.log("FindIt Firebase initialized!");
 
 
-/* AUTHENTICATION ELEMENTS */
+
+/* =====================================
+   HTML ELEMENTS
+   ===================================== */
 
 const signupForm = document.getElementById("signupForm");
+
 const loginForm = document.getElementById("loginForm");
-const userAccount = document.getElementById("userAccount");
-const userDetails = document.getElementById("userDetails");
-const logoutButton = document.getElementById("logoutButton");
+
 const authMessage = document.getElementById("authMessage");
 
 
-/* MESSAGE FUNCTION */
 
-function showMessage(message) {
+/* =====================================
+   MESSAGE FUNCTION
+   ===================================== */
+
+function showAuthMessage(message) {
+
     if (authMessage) {
         authMessage.textContent = message;
     }
+
 }
 
 
-/* SIGNUP */
+
+/* =====================================
+   SIGN UP
+   ===================================== */
 
 if (signupForm) {
-    signupForm.addEventListener("submit", async function(event) {
+
+    signupForm.addEventListener("submit", async function (event) {
+
         event.preventDefault();
 
         const name = document.getElementById("signupName").value.trim();
+
         const email = document.getElementById("signupEmail").value.trim();
+
         const password = document.getElementById("signupPassword").value;
 
+
         try {
-            showMessage("Creating your account...");
+
+            showAuthMessage("Creating your account...");
 
             const result = await createUserWithEmailAndPassword(
-                auth, email, password
+                auth,
+                email,
+                password
             );
+
 
             await updateProfile(result.user, {
                 displayName: name
             });
 
-            showMessage("Account created successfully!");
+
+            showAuthMessage("Account created successfully!");
+
             signupForm.reset();
 
-        } catch (error) {
-            showMessage("Signup Error: " + error.message);
         }
+
+        catch (error) {
+
+            console.error("Signup Error:", error);
+
+            showAuthMessage(
+                "Signup Error: " + error.message
+            );
+
+        }
+
     });
+
 }
 
 
-/* LOGIN */
+
+/* =====================================
+   LOGIN
+   ===================================== */
 
 if (loginForm) {
-    loginForm.addEventListener("submit", async function(event) {
+
+    loginForm.addEventListener("submit", async function (event) {
+
         event.preventDefault();
 
         const email = document.getElementById("loginEmail").value.trim();
+
         const password = document.getElementById("loginPassword").value;
 
+
         try {
-            showMessage("Logging in...");
+
+            showAuthMessage("Logging in...");
 
             await signInWithEmailAndPassword(
-                auth, email, password
+                auth,
+                email,
+                password
             );
 
-            showMessage("Login successful!");
+
+            showAuthMessage("Login successful!");
+
             loginForm.reset();
 
-        } catch (error) {
-            showMessage("Login Error: " + error.message);
         }
+
+        catch (error) {
+
+            console.error("Login Error:", error);
+
+            showAuthMessage(
+                "Login Error: " + error.message
+            );
+
+        }
+
     });
+
 }
 
 
-/* LOGOUT */
 
-if (logoutButton) {
-    logoutButton.addEventListener("click", async function() {
-        try {
-            await signOut(auth);
-            showMessage("You have logged out successfully!");
+/* =====================================
+   LOGOUT
+   ===================================== */
 
-        } catch (error) {
-            showMessage("Logout Error: " + error.message);
-        }
-    });
-}
+window.finditLogout = async function () {
+
+    await signOut(auth);
+
+    showAuthMessage("You have logged out successfully.");
+
+};
 
 
-/* AUTHENTICATION STATE */
 
-onAuthStateChanged(auth, function(user) {
+/* =====================================
+   AUTH STATE LISTENER
+   ===================================== */
 
-    if (user) {
-        if (signupForm) signupForm.hidden = true;
-        if (loginForm) loginForm.hidden = true;
-        if (userAccount) userAccount.hidden = false;
+onAuthStateChanged(auth, function (user) {
 
-        if (userDetails) {
-            userDetails.textContent =
-                "Name: " + (user.displayName || "FindIt User") +
-                " | Email: " + user.email;
-        }
+    if (typeof window.updateUserInterface === "function") {
 
-    } else {
-        if (signupForm) signupForm.hidden = false;
-        if (loginForm) loginForm.hidden = false;
-        if (userAccount) userAccount.hidden = true;
+        window.updateUserInterface(user);
+
     }
 
 });
 
 
-/* ==============================
-   FIRESTORE DATABASE
-   ============================== */
 
+/* =====================================
+   SAVE ITEM TO FIRESTORE
+   ===================================== */
 
-/* SAVE ITEM ONLINE */
+window.finditSaveItem = async function (item) {
 
-window.finditSaveItem = async function(item) {
+    if (!auth.currentUser) {
 
-    const user = auth.currentUser;
-
-    if (!user) {
         throw new Error("Please login before reporting an item.");
+
     }
 
-    const docRef = await addDoc(
+
+    const itemData = {
+
+        type: item.type,
+
+        name: item.name,
+
+        location: item.location,
+
+        description: item.description,
+
+        ownerUid: auth.currentUser.uid,
+
+        createdAt: serverTimestamp()
+
+    };
+
+
+    const result = await addDoc(
         collection(db, "items"),
-        {
-            type: item.type,
-            name: item.name,
-            location: item.location,
-            description: item.description,
-            ownerUid: user.uid,
-            createdAt: serverTimestamp()
-        }
+        itemData
     );
 
-    return docRef.id;
+
+    console.log("Item saved:", result.id);
+
+    return result.id;
+
 };
 
 
-/* LOAD ITEMS FROM FIRESTORE */
 
-window.finditLoadItems = async function() {
+/* =====================================
+   LOAD ITEMS FROM FIRESTORE
+   ===================================== */
+
+window.finditLoadItems = async function () {
+
+    if (!auth.currentUser) {
+
+        return [];
+
+    }
+
 
     const snapshot = await getDocs(
         collection(db, "items")
     );
 
-    return snapshot.docs.map(function(doc) {
-        return {
-            id: doc.id,
-            ...doc.data()
-        };
+
+    const items = [];
+
+
+    snapshot.forEach(function (document) {
+
+        items.push({
+
+            id: document.id,
+
+            ...document.data()
+
+        });
+
     });
 
+
+    return items;
+
 };
-
-
-console.log("FindIt Firestore connection ready!");
