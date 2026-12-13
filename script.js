@@ -1,6 +1,7 @@
+
 /* =====================================
    FINDIT - MAIN JAVASCRIPT
-   PRIVATE CONTACT + CLAIM SYSTEM
+   PRIVATE CONTACT + CLAIM + RETURN SYSTEM
 ===================================== */
 
 let currentFilter = "all";
@@ -14,14 +15,14 @@ let firebaseItemsLoaded = false;
 
 function showPage(pageName, clickedButton) {
 
-   const pages = [
-    "dashboardPage",
-    "itemsPage",
-    "reportPage",
-    "profilePage",
-    "claimsPage",
-    "myReportsPage"
-];
+    const pages = [
+        "dashboardPage",
+        "itemsPage",
+        "reportPage",
+        "profilePage",
+        "claimsPage",
+        "myReportsPage"
+    ];
 
     pages.forEach(function (id) {
         const page = document.getElementById(id);
@@ -38,8 +39,9 @@ function showPage(pageName, clickedButton) {
 
     if (clickedButton) clickedButton.classList.add("active");
 
-   if (pageName === "claims") loadClaimRequests();
-if (pageName === "myReports") loadMyReports();
+    if (pageName === "claims") loadClaimRequests();
+    if (pageName === "myReports") loadMyReports();
+
     window.scrollTo({
         top: 0,
         behavior: "smooth"
@@ -52,7 +54,8 @@ if (pageName === "myReports") loadMyReports();
 ===================================== */
 
 function createClaimsPage() {
-   createMyReportsPage();
+
+    createMyReportsPage();
 
     const main = document.querySelector(".main-content");
     const sidebar = document.querySelector(".sidebar");
@@ -132,10 +135,6 @@ function createClaimsPage() {
         .addEventListener("click", loadClaimRequests);
 }
 
-
-/* =====================================
-   OPEN ITEMS
-===================================== */
 
 /* =====================================
    MY REPORTS PAGE
@@ -280,9 +279,24 @@ function renderMyReportItems(reports) {
 
         const type = item.type === "found" ? "found" : "lost";
 
-        const status = item.claimed === true
-            ? "✓ Claimed"
-            : "Active";
+        const returned = item.status === "returned";
+
+        const status = returned
+            ? "✓ Returned"
+            : item.claimed === true
+                ? "✓ Claimed"
+                : "Active";
+
+        const returnButton = returned
+            ? `<button class="btn secondary" disabled>✓ Already Returned</button>`
+            : `
+                <button
+                    type="button"
+                    class="btn primary"
+                    data-return-item-id="${escapeHTML(item.id)}">
+                    ✓ Mark as Returned
+                </button>
+            `;
 
         return `
             <div class="panel claim-card">
@@ -299,11 +313,80 @@ function renderMyReportItems(reports) {
                     Report Status:
                     <strong>${status}</strong>
                 </p>
+
+                <div class="claim-actions">
+                    ${returnButton}
+                </div>
             </div>
         `;
 
     }).join("");
 }
+
+
+/* =====================================
+   MARK ITEM AS RETURNED
+===================================== */
+
+async function markItemAsReturned(itemId, button) {
+
+    if (typeof window.finditMarkAsReturned !== "function") {
+        alert("Firebase return service is not ready.");
+        return;
+    }
+
+    const confirmed = confirm(
+        "MARK ITEM AS RETURNED\n\n" +
+        "Only continue if the item has actually been handed back to its owner.\n\n" +
+        "Do you want to continue?"
+    );
+
+    if (!confirmed) return;
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Updating...";
+    }
+
+    try {
+
+        await window.finditMarkAsReturned(itemId);
+
+        alert("Success! Item marked as returned.");
+
+        await loadMyReports();
+
+        firebaseItemsLoaded = false;
+        loadedFirestoreIds.clear();
+
+        const itemsContainer = document.getElementById("itemsContainer");
+
+        if (itemsContainer) {
+            itemsContainer.innerHTML = "";
+        }
+
+        await loadFirestoreItems();
+
+    } catch (error) {
+
+        console.error("Return Error:", error);
+
+        alert(
+            "Unable to mark item as returned.\n\n" +
+            error.message
+        );
+
+        if (button) {
+            button.disabled = false;
+            button.textContent = "✓ Mark as Returned";
+        }
+    }
+}
+
+
+/* =====================================
+   OPEN ITEMS
+===================================== */
 
 function openItems(type, clickedButton) {
 
@@ -532,7 +615,8 @@ function addNewItem(
     location,
     description,
     itemId,
-    claimed
+    claimed,
+    returned
 ) {
 
     const container = document.getElementById("itemsContainer");
@@ -554,11 +638,17 @@ function addNewItem(
 
     if (itemId) card.dataset.itemId = itemId;
 
+    if (returned) {
+        card.dataset.returned = "true";
+    }
+
     const claimButtonHTML = type === "found"
         ? (
-            claimed
-            ? `<button class="claim-btn" disabled>✓ Already Claimed</button>`
-            : `<button class="claim-btn">🤝 Claim Item</button>`
+            returned
+                ? `<button class="claim-btn" disabled>✓ Returned</button>`
+                : claimed
+                    ? `<button class="claim-btn" disabled>✓ Already Claimed</button>`
+                    : `<button class="claim-btn">🤝 Claim Item</button>`
         )
         : "";
 
@@ -567,7 +657,9 @@ function addNewItem(
             <div class="dynamic-item-image">📦</div>
 
             <span class="status ${type}">
-                ${type === "lost" ? "🔴 Lost" : "🟢 Found"}
+                ${returned
+                    ? "✓ Returned"
+                    : type === "lost" ? "🔴 Lost" : "🟢 Found"}
             </span>
         </div>
 
@@ -591,7 +683,7 @@ function addNewItem(
 
     const claimButton = card.querySelector(".claim-btn");
 
-    if (claimButton && !claimed) {
+    if (claimButton && !claimed && !returned) {
 
         claimButton.addEventListener("click", function () {
             claimItem({
@@ -634,7 +726,8 @@ async function loadFirestoreItems() {
                 item.location || "Location not specified",
                 item.description || "No description provided",
                 item.id,
-                item.claimed === true
+                item.claimed === true,
+                item.status === "returned"
             );
         });
 
@@ -972,7 +1065,7 @@ document.addEventListener("DOMContentLoaded", function () {
     createClaimsPage();
 
 
-    /* CLAIM ACTIONS */
+    /* ALL ACTION BUTTONS */
 
     document.addEventListener("click", function (event) {
 
@@ -992,6 +1085,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (contactButton) {
             viewAcceptedContact(contactButton.dataset.contactClaimId);
+            return;
+        }
+
+        const returnButton = event.target.closest("[data-return-item-id]");
+
+        if (returnButton) {
+
+            markItemAsReturned(
+                returnButton.dataset.returnItemId,
+                returnButton
+            );
+
+            return;
         }
     });
 
@@ -1061,6 +1167,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     location,
                     description,
                     itemId,
+                    false,
                     false
                 );
 
@@ -1126,4 +1233,21 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
+/* =====================================
+   GLOBAL FUNCTIONS
+===================================== */
+
+window.showPage = showPage;
+window.openItems = openItems;
+window.searchItems = searchItems;
+window.filterItems = filterItems;
+window.focusSearch = focusSearch;
+window.viewItem = viewItem;
+window.showMatch = showMatch;
+window.reportLost = reportLost;
+window.reportFound = reportFound;
+window.updateUserInterface = updateUserInterface;
+
+
 console.log("FindIt Private Contact Interface Ready!");
+console.log("FindIt Mark as Returned Interface Ready!");
