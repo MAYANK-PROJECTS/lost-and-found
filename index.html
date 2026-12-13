@@ -23,6 +23,7 @@
 
         <!-- HERO SECTION -->
         <section class="hero">
+
             <div class="hero-content">
 
                 <span class="badge">
@@ -59,7 +60,9 @@
                     </button>
 
                 </div>
+
             </div>
+
         </section>
 
 
@@ -67,11 +70,14 @@
         <section class="section">
 
             <div class="section-title">
+
                 <span>🔎</span>
+
                 <div>
                     <h2>Search Items</h2>
                     <p>Find lost and found items quickly.</p>
                 </div>
+
             </div>
 
             <div class="search-box">
@@ -92,113 +98,164 @@
 
                 <label for="filter">Filter:</label>
 
-                <select id="filter" onchange="filterItems()">
+                <select id="filter"
+                    onchange="filterItems()">
 
                     <option value="all">All Items</option>
-                    <option value="lost">🔴 Lost Items</option>
-                    <option value="found">🟢 Found Items</option>
+
+                    <option value="lost">
+                        🔴 Lost Items
+                    </option>
+
+                    <option value="found">
+                        🟢 Found Items
+                    </option>
 
                 </select>
 
             </div>
+
         </section>
 
 
-        <!-- ITEMS SECTION -->
+        <!-- RECENT ITEMS SECTION -->
         <section class="section">
 
             <div class="section-title">
+
                 <span>📦</span>
+
                 <div>
                     <h2>Recent Items</h2>
                     <p>Recently reported items.</p>
                 </div>
+
             </div>
 
             <div class="items" id="itemsContainer">
 
-                <!-- SCHOOL BAG -->
+
+                <!-- SCHOOL BAG CARD -->
                 <div class="item-card" data-type="lost">
 
-                    <div class="item-icon">🎒</div>
+                    <div class="item-visual">
 
-                    <div class="item-info">
-
-                        <h3>School Bag</h3>
+                        <img
+                            class="item-photo"
+                            src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80"
+                            alt="School backpack"
+                            loading="lazy"
+                        >
 
                         <span class="status lost">
                             🔴 Lost
                         </span>
 
-                        <p>📍 School Campus</p>
+                    </div>
+
+                    <div class="item-info">
+
+                        <h3>School Bag</h3>
+
+                        <p class="item-location">
+                            📍 School Campus
+                        </p>
 
                         <p>
                             A school bag reported missing
                             from the campus.
                         </p>
 
-                        <button onclick="viewItem('School Bag')">
+                        <button
+                            onclick="viewItem('School Bag')">
                             View Details
                         </button>
 
                     </div>
+
                 </div>
 
 
-                <!-- MOBILE PHONE -->
+                <!-- MOBILE PHONE CARD -->
                 <div class="item-card" data-type="found">
 
-                    <div class="item-icon">📱</div>
+                    <div class="item-visual">
 
-                    <div class="item-info">
-
-                        <h3>Mobile Phone</h3>
+                        <img
+                            class="item-photo"
+                            src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80"
+                            alt="Mobile phone"
+                            loading="lazy"
+                        >
 
                         <span class="status found">
                             🟢 Found
                         </span>
 
-                        <p>📍 Main Gate</p>
+                    </div>
+
+                    <div class="item-info">
+
+                        <h3>Mobile Phone</h3>
+
+                        <p class="item-location">
+                            📍 Main Gate
+                        </p>
 
                         <p>
                             Mobile phone found near
                             the school main gate.
                         </p>
 
-                        <button onclick="viewItem('Mobile Phone')">
+                        <button
+                            onclick="viewItem('Mobile Phone')">
                             View Details
                         </button>
 
-                        <button class="claim-btn"
+                        <button
+                            class="claim-btn"
                             onclick="claimItem('Mobile Phone')">
                             🤝 Claim Item
                         </button>
 
                     </div>
+
                 </div>
 
 
-                <!-- BLACK WALLET -->
+                <!-- BLACK WALLET CARD -->
                 <div class="item-card" data-type="found">
 
-                    <div class="item-icon">👛</div>
+                    <div class="item-visual">
 
-                    <div class="item-info">
-
-                        <h3>Black Wallet</h3>
+                        <img
+                            class="item-photo"
+                            src="https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=900&q=80"
+                            alt="Black wallet"
+                            loading="lazy"
+                        >
 
                         <span class="status found">
                             🟢 Found
                         </span>
 
-                        <p>📍 Computer Lab</p>
+                    </div>
+
+                    <div class="item-info">
+
+                        <h3>Black Wallet</h3>
+
+                        <p class="item-location">
+                            📍 Computer Lab
+                        </p>
 
                         <p>
                             Black wallet found inside
                             the computer laboratory.
                         </p>
 
-                        <button onclick="viewItem('Black Wallet')">
+                        <button
+                            onclick="viewItem('Black Wallet')">
                             View Details
                         </button>
 
@@ -206,20 +263,25 @@
                             🔎 Possible Match
                         </button>
 
-                        <button class="claim-btn"
+                        <button
+                            class="claim-btn"
                             onclick="claimItem('Black Wallet')">
                             🤝 Claim Item
                         </button>
 
                     </div>
+
                 </div>
 
+
             </div>
+
         </section>
 
 
         <!-- REPORT SECTION -->
-        <section class="report-section" id="reportSection">
+        <section class="report-section"
+            id="reportSection">
 
             <div class="section-title">
 
@@ -234,18 +296,30 @@
 
             <form id="reportForm">
 
-                <label for="itemType">Item Type</label>
+                <label for="itemType">
+                    Item Type
+                </label>
 
                 <select id="itemType" required>
 
-                    <option value="">Select Type</option>
-                    <option value="lost">🔴 Lost Item</option>
-                    <option value="found">🟢 Found Item</option>
+                    <option value="">
+                        Select Type
+                    </option>
+
+                    <option value="lost">
+                        🔴 Lost Item
+                    </option>
+
+                    <option value="found">
+                        🟢 Found Item
+                    </option>
 
                 </select>
 
 
-                <label for="itemName">Item Name</label>
+                <label for="itemName">
+                    Item Name
+                </label>
 
                 <input
                     type="text"
@@ -255,7 +329,9 @@
                 >
 
 
-                <label for="itemLocation">Location</label>
+                <label for="itemLocation">
+                    Location
+                </label>
 
                 <input
                     type="text"
@@ -265,7 +341,9 @@
                 >
 
 
-                <label for="itemDescription">Description</label>
+                <label for="itemDescription">
+                    Description
+                </label>
 
                 <textarea
                     id="itemDescription"
@@ -274,7 +352,9 @@
                 ></textarea>
 
 
-                <label for="contactName">Your Name</label>
+                <label for="contactName">
+                    Your Name
+                </label>
 
                 <input
                     type="text"
@@ -284,7 +364,9 @@
                 >
 
 
-                <label for="contactInfo">Contact Information</label>
+                <label for="contactInfo">
+                    Contact Information
+                </label>
 
                 <input
                     type="text"
@@ -294,16 +376,20 @@
                 >
 
 
-                <button type="submit" class="submit-btn">
+                <button
+                    type="submit"
+                    class="submit-btn">
                     🚀 Submit Report
                 </button>
 
             </form>
+
         </section>
 
 
         <!-- SIGNUP AND LOGIN SECTION -->
-        <section class="section" id="auth-section">
+        <section class="section"
+            id="auth-section">
 
             <div class="section-title">
 
@@ -311,13 +397,16 @@
 
                 <div>
                     <h2>Welcome to FindIt</h2>
-                    <p>Create an account or login to continue.</p>
+                    <p>
+                        Create an account or login to continue.
+                    </p>
                 </div>
 
             </div>
 
 
             <div class="auth-container">
+
 
                 <!-- SIGNUP FORM -->
                 <form id="signupForm">
@@ -336,6 +425,7 @@
                         required
                     >
 
+
                     <label for="signupEmail">
                         Email Address
                     </label>
@@ -347,6 +437,7 @@
                         autocomplete="email"
                         required
                     >
+
 
                     <label for="signupPassword">
                         Create Password
@@ -361,7 +452,10 @@
                         required
                     >
 
-                    <button type="submit" class="submit-btn">
+
+                    <button
+                        type="submit"
+                        class="submit-btn">
                         🚀 Sign Up
                     </button>
 
@@ -385,6 +479,7 @@
                         required
                     >
 
+
                     <label for="loginPassword">
                         Password
                     </label>
@@ -397,11 +492,15 @@
                         required
                     >
 
-                    <button type="submit" class="submit-btn">
+
+                    <button
+                        type="submit"
+                        class="submit-btn">
                         🔓 Login
                     </button>
 
                 </form>
+
 
             </div>
 
@@ -421,8 +520,12 @@
 
             </div>
 
-            <p id="authMessage" role="status"
-                aria-live="polite"></p>
+
+            <p
+                id="authMessage"
+                role="status"
+                aria-live="polite">
+            </p>
 
         </section>
 
@@ -443,8 +546,14 @@
     </footer>
 
 
+    <!-- EXISTING JAVASCRIPT FILES -->
     <script src="script.js"></script>
-    <script type="module" src="firebase.js"></script>
+
+    <script
+        type="module"
+        src="firebase.js">
+    </script>
 
 </body>
+
 </html>
