@@ -5,9 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>FindIt | Smart Lost & Found</title>
-
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -18,7 +16,6 @@
         <div class="logo">🔎 FindIt<span>.</span></div>
         <span class="top-label">SMART LOST & FOUND</span>
     </header>
-
 
     <!-- LOGIN / SIGNUP SCREEN -->
     <main id="authView" class="auth-screen">
@@ -34,7 +31,6 @@
             <p>Your smart campus lost and found platform.</p>
         </div>
 
-
         <div class="auth-grid">
 
             <!-- SIGNUP -->
@@ -44,36 +40,23 @@
                 <p class="muted">Join the FindIt community.</p>
 
                 <label for="signupName">Your Name</label>
-                <input
-                    type="text"
-                    id="signupName"
-                    placeholder="Enter your name"
-                    required
-                >
+                <input type="text" id="signupName"
+                    placeholder="Enter your name" required>
 
                 <label for="signupEmail">Email Address</label>
-                <input
-                    type="email"
-                    id="signupEmail"
-                    placeholder="Enter your email"
-                    required
-                >
+                <input type="email" id="signupEmail"
+                    placeholder="Enter your email" required>
 
                 <label for="signupPassword">Password</label>
-                <input
-                    type="password"
-                    id="signupPassword"
+                <input type="password" id="signupPassword"
                     placeholder="Minimum 6 characters"
-                    minlength="6"
-                    required
-                >
+                    minlength="6" required>
 
                 <button type="submit" class="btn primary">
                     Create Account →
                 </button>
 
             </form>
-
 
             <!-- LOGIN -->
             <form id="loginForm" class="panel auth-card">
@@ -82,20 +65,12 @@
                 <p class="muted">Login to continue to FindIt.</p>
 
                 <label for="loginEmail">Email Address</label>
-                <input
-                    type="email"
-                    id="loginEmail"
-                    placeholder="Enter your email"
-                    required
-                >
+                <input type="email" id="loginEmail"
+                    placeholder="Enter your email" required>
 
                 <label for="loginPassword">Password</label>
-                <input
-                    type="password"
-                    id="loginPassword"
-                    placeholder="Enter your password"
-                    required
-                >
+                <input type="password" id="loginPassword"
+                    placeholder="Enter your password" required>
 
                 <button type="submit" class="btn primary">
                     Login →
@@ -110,13 +85,10 @@
 
     </main>
 
-
-
     <!-- MAIN APPLICATION -->
     <div id="appView" hidden>
 
         <div class="app-layout">
-
 
             <!-- SIDEBAR -->
             <aside class="sidebar">
@@ -125,55 +97,47 @@
 
                 <p class="nav-heading">MAIN MENU</p>
 
-                <button
-                    class="nav-link active"
+                <button class="nav-link active"
                     data-page="dashboard"
                     onclick="showPage('dashboard', this)">
                     ◈ Dashboard
                 </button>
 
-                <button
-                    class="nav-link"
+                <button class="nav-link"
                     data-page="items"
                     onclick="openItems('all', this)">
                     ▣ All Items
                 </button>
 
-                <button
-                    class="nav-link"
+                <button class="nav-link"
                     data-page="items"
                     onclick="openItems('lost', this)">
                     🔴 Lost Items
                 </button>
 
-                <button
-                    class="nav-link"
+                <button class="nav-link"
                     data-page="items"
                     onclick="openItems('found', this)">
                     🟢 Found Items
                 </button>
 
-                <button
-                    class="nav-link"
+                <button class="nav-link"
                     data-page="report"
                     onclick="showPage('report', this)">
                     ＋ Report Item
                 </button>
 
-                <button
-                    class="nav-link"
+                <button class="nav-link"
                     data-page="profile"
                     onclick="showPage('profile', this)">
                     ◉ My Profile
                 </button>
 
-
                 <div class="sidebar-bottom">
 
                     <p>SMART RECOVERY SYSTEM</p>
 
-                    <button
-                        type="button"
+                    <button type="button"
                         id="logoutButton"
                         class="nav-link logout-btn">
                         ↪ Logout
@@ -183,11 +147,8 @@
 
             </aside>
 
-
-
             <!-- MAIN CONTENT -->
             <main class="main-content">
-
 
                 <!-- DASHBOARD -->
                 <section id="dashboardPage" class="page">
@@ -213,79 +174,48 @@
 
                     </div>
 
-
                     <div class="section-heading">
                         <div>
                             <h2>What would you like to do?</h2>
-                            <p class="muted">
-                                Choose an option to continue.
-                            </p>
+                            <p class="muted">Choose an option to continue.</p>
                         </div>
                     </div>
 
-
-                    <!-- LOST / FOUND OPTIONS -->
                     <div class="choice-grid">
 
-                        <button
-                            class="choice-card lost-choice"
+                        <button class="choice-card lost-choice"
                             onclick="openItems('lost')">
 
                             <span class="choice-icon">🔍</span>
-
                             <h2>I Lost Something</h2>
-
-                            <p>
-                                Search for an item you lost.
-                            </p>
-
-                            <span class="choice-arrow">
-                                Explore →
-                            </span>
+                            <p>Search for an item you lost.</p>
+                            <span class="choice-arrow">Explore →</span>
 
                         </button>
 
-
-                        <button
-                            class="choice-card found-choice"
+                        <button class="choice-card found-choice"
                             onclick="openItems('found')">
 
                             <span class="choice-icon">📦</span>
-
                             <h2>I Found Something</h2>
-
-                            <p>
-                                View found items or report one.
-                            </p>
-
-                            <span class="choice-arrow">
-                                Explore →
-                            </span>
+                            <p>View found items or report one.</p>
+                            <span class="choice-arrow">Explore →</span>
 
                         </button>
 
                     </div>
 
-
-
-                    <!-- RECENT ITEMS -->
                     <div class="section-heading">
-
                         <div>
                             <h2>Recently Reported</h2>
-                            <p class="muted">
-                                Recently listed items.
-                            </p>
+                            <p class="muted">Recently listed items.</p>
                         </div>
 
-                        <button
-                            class="text-btn"
+                        <button class="text-btn"
                             onclick="openItems('all')">
                             View All →
                         </button>
-
                     </div>
-
 
                     <div class="recent-grid">
 
@@ -317,175 +247,112 @@
 
                 </section>
 
-
-
                 <!-- ITEMS PAGE -->
                 <section id="itemsPage" class="page" hidden>
 
                     <div class="page-heading">
-
                         <span class="badge">ITEM EXPLORER</span>
-
                         <h1 id="itemsHeading">All Items</h1>
-
                         <p class="muted">
                             Search and explore reported items.
                         </p>
-
                     </div>
 
-
-                    <!-- SEARCH -->
                     <div class="search-box">
 
-                        <input
-                            type="text"
-                            id="searchInput"
-                            placeholder="Search item name..."
-                        >
+                        <input type="text" id="searchInput"
+                            placeholder="Search item name...">
 
-                        <button
-                            class="btn primary"
+                        <button class="btn primary"
                             onclick="searchItems()">
                             Search
                         </button>
 
                     </div>
 
-
-                    <!-- FILTER -->
                     <div class="filter-box">
 
-                        <label for="filter">
-                            Filter Items:
-                        </label>
+                        <label for="filter">Filter Items:</label>
 
-                        <select
-                            id="filter"
-                            onchange="filterItems()">
-
+                        <select id="filter" onchange="filterItems()">
                             <option value="all">All Items</option>
                             <option value="lost">Lost Items</option>
                             <option value="found">Found Items</option>
-
                         </select>
 
                     </div>
 
-
-                    <!-- ITEM CARDS -->
                     <div id="itemsContainer" class="items">
-
 
                         <!-- SCHOOL BAG -->
                         <article class="item-card" data-type="lost">
 
                             <div class="item-visual">
-
-                                <img
-                                    class="item-photo"
+                                <img class="item-photo"
                                     src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80"
                                     alt="School backpack"
-                                    loading="lazy"
-                                >
+                                    loading="lazy">
 
-                                <span class="status lost">
-                                    🔴 Lost
-                                </span>
-
+                                <span class="status lost">🔴 Lost</span>
                             </div>
 
                             <div class="item-info">
-
                                 <h3>School Bag</h3>
-
                                 <p>📍 School Campus</p>
-
-                                <p>
-                                    A school bag reported missing from campus.
-                                </p>
+                                <p>A school bag reported missing from campus.</p>
 
                                 <button onclick="viewItem('School Bag')">
                                     View Details
                                 </button>
-
                             </div>
 
                         </article>
-
-
 
                         <!-- MOBILE PHONE -->
                         <article class="item-card" data-type="found">
 
                             <div class="item-visual">
-
-                                <img
-                                    class="item-photo"
+                                <img class="item-photo"
                                     src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80"
                                     alt="Mobile phone"
-                                    loading="lazy"
-                                >
+                                    loading="lazy">
 
-                                <span class="status found">
-                                    🟢 Found
-                                </span>
-
+                                <span class="status found">🟢 Found</span>
                             </div>
 
                             <div class="item-info">
-
                                 <h3>Mobile Phone</h3>
-
                                 <p>📍 Main Gate</p>
-
-                                <p>
-                                    Mobile phone found near the school gate.
-                                </p>
+                                <p>Mobile phone found near the school gate.</p>
 
                                 <button onclick="viewItem('Mobile Phone')">
                                     View Details
                                 </button>
 
-                                <button
-                                    class="claim-btn"
+                                <button class="claim-btn"
                                     onclick="claimItem('Mobile Phone')">
                                     🤝 Claim Item
                                 </button>
-
                             </div>
 
                         </article>
-
-
 
                         <!-- BLACK WALLET -->
                         <article class="item-card" data-type="found">
 
                             <div class="item-visual">
-
-                                <img
-                                    class="item-photo"
+                                <img class="item-photo"
                                     src="https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=900&q=80"
                                     alt="Black wallet"
-                                    loading="lazy"
-                                >
+                                    loading="lazy">
 
-                                <span class="status found">
-                                    🟢 Found
-                                </span>
-
+                                <span class="status found">🟢 Found</span>
                             </div>
 
                             <div class="item-info">
-
                                 <h3>Black Wallet</h3>
-
                                 <p>📍 Computer Lab</p>
-
-                                <p>
-                                    Black wallet found inside the computer lab.
-                                </p>
+                                <p>Black wallet found inside the computer lab.</p>
 
                                 <button onclick="viewItem('Black Wallet')">
                                     View Details
@@ -495,19 +362,15 @@
                                     🔎 Possible Match
                                 </button>
 
-                                <button
-                                    class="claim-btn"
+                                <button class="claim-btn"
                                     onclick="claimItem('Black Wallet')">
                                     🤝 Claim Item
                                 </button>
-
                             </div>
 
                         </article>
 
-
                     </div>
-
 
                     <p id="noItems" class="muted" hidden>
                         No matching items found.
@@ -515,25 +378,16 @@
 
                 </section>
 
-
-
                 <!-- REPORT PAGE -->
                 <section id="reportPage" class="page" hidden>
 
                     <div class="page-heading">
-
-                        <span class="badge">
-                            HELP THE COMMUNITY
-                        </span>
-
+                        <span class="badge">HELP THE COMMUNITY</span>
                         <h1>Report an Item</h1>
-
                         <p class="muted">
                             Share details about a lost or found item.
                         </p>
-
                     </div>
-
 
                     <form id="reportForm" class="panel report-form">
 
@@ -545,61 +399,28 @@
                             <option value="found">🟢 Found Item</option>
                         </select>
 
-
                         <label for="itemName">Item Name</label>
-
-                        <input
-                            type="text"
-                            id="itemName"
-                            placeholder="Example: Black Wallet"
-                            required
-                        >
-
+                        <input type="text" id="itemName"
+                            placeholder="Example: Black Wallet" required>
 
                         <label for="itemLocation">Location</label>
-
-                        <input
-                            type="text"
-                            id="itemLocation"
-                            placeholder="Example: Computer Lab"
-                            required
-                        >
-
+                        <input type="text" id="itemLocation"
+                            placeholder="Example: Computer Lab" required>
 
                         <label for="itemDescription">Description</label>
-
-                        <textarea
-                            id="itemDescription"
+                        <textarea id="itemDescription"
                             placeholder="Describe the item..."
-                            required
-                        ></textarea>
-
+                            required></textarea>
 
                         <label for="contactName">Your Name</label>
+                        <input type="text" id="contactName"
+                            placeholder="Enter your name" required>
 
-                        <input
-                            type="text"
-                            id="contactName"
-                            placeholder="Enter your name"
-                            required
-                        >
+                        <label for="contactInfo">Contact Information</label>
+                        <input type="text" id="contactInfo"
+                            placeholder="Email or phone number" required>
 
-
-                        <label for="contactInfo">
-                            Contact Information
-                        </label>
-
-                        <input
-                            type="text"
-                            id="contactInfo"
-                            placeholder="Email or phone number"
-                            required
-                        >
-
-
-                        <button
-                            type="submit"
-                            class="btn primary">
+                        <button type="submit" class="btn primary">
                             🚀 Submit Report
                         </button>
 
@@ -611,40 +432,27 @@
 
                 </section>
 
-
-
                 <!-- PROFILE PAGE -->
                 <section id="profilePage" class="page" hidden>
 
                     <div class="page-heading">
-
                         <span class="badge">YOUR ACCOUNT</span>
-
                         <h1>My Profile</h1>
-
                         <p class="muted">
                             Your FindIt account information.
                         </p>
-
                     </div>
-
 
                     <div class="panel profile-card">
 
                         <div class="profile-avatar">👤</div>
 
-                        <h2 id="profileName">
-                            FindIt User
-                        </h2>
-
+                        <h2 id="profileName">FindIt User</h2>
                         <p id="profileEmail" class="muted"></p>
 
-                        <p class="profile-status">
-                            ● Account Active
-                        </p>
+                        <p class="profile-status">● Account Active</p>
 
-                        <button
-                            class="btn secondary"
+                        <button class="btn secondary"
                             onclick="showPage('dashboard')">
                             ← Back to Dashboard
                         </button>
@@ -653,36 +461,94 @@
 
                 </section>
 
-
             </main>
 
         </div>
 
     </div>
 
+    <!-- FINDIT UNIVERSAL NOTIFICATION -->
+    <div id="finditNotification"
+        class="findit-notification"
+        role="status"
+        aria-live="polite">
 
+        <div class="notification-icon" id="notificationIcon">✓</div>
+
+        <div class="notification-content">
+            <strong id="notificationTitle">Success!</strong>
+            <p id="notificationMessage">
+                Action completed successfully.
+            </p>
+        </div>
+
+        <button type="button"
+            class="notification-close"
+            onclick="hideFinditNotification()"
+            aria-label="Close notification">
+            ×
+        </button>
+
+    </div>
+
+    <!-- NOTIFICATION JAVASCRIPT -->
+    <script>
+        let finditNotificationTimer;
+
+        window.showFinditNotification = function(title, message, type = "success") {
+
+            const notification = document.getElementById("finditNotification");
+            const titleElement = document.getElementById("notificationTitle");
+            const messageElement = document.getElementById("notificationMessage");
+            const iconElement = document.getElementById("notificationIcon");
+
+            if (!notification) return;
+
+            clearTimeout(finditNotificationTimer);
+
+            titleElement.textContent = title;
+            messageElement.textContent = message;
+
+            notification.classList.remove("success", "error", "show");
+
+            notification.classList.add(
+                type === "error" ? "error" : "success"
+            );
+
+            iconElement.textContent = type === "error" ? "!" : "✓";
+
+            requestAnimationFrame(() => {
+                notification.classList.add("show");
+            });
+
+            finditNotificationTimer = setTimeout(() => {
+                window.hideFinditNotification();
+            }, 4000);
+        };
+
+        window.hideFinditNotification = function() {
+
+            const notification = document.getElementById("finditNotification");
+
+            if (notification) {
+                notification.classList.remove("show");
+            }
+
+            clearTimeout(finditNotificationTimer);
+        };
+    </script>
 
     <!-- FOOTER -->
     <footer class="footer">
-
         <h3>🔎 FindIt</h3>
-
         <p>Smart Lost & Found System</p>
-
-        <small>
-            © 2026 FindIt. All rights reserved.
-        </small>
-
+        <small>© 2026 FindIt. All rights reserved.</small>
     </footer>
-
 
     <!-- JAVASCRIPT -->
     <script src="script.js"></script>
 
-    <script
-        type="module"
-        src="firebase.js">
-    </script>
+    <script type="module" src="firebase.js"></script>
 
 </body>
 </html>
