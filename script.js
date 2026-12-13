@@ -1,6 +1,7 @@
 
 /* =====================================
    FINDIT - MAIN JAVASCRIPT
+   CLAIM REQUEST SYSTEM
    ===================================== */
 
 let currentFilter = "all";
@@ -18,15 +19,16 @@ function showPage(pageName, clickedButton) {
         "dashboardPage",
         "itemsPage",
         "reportPage",
-        "profilePage"
+        "profilePage",
+        "claimsPage"
     ];
 
     pages.forEach(function (id) {
+
         const page = document.getElementById(id);
 
-        if (page) {
-            page.hidden = true;
-        }
+        if (page) page.hidden = true;
+
     });
 
     const selectedPage = document.getElementById(
@@ -45,10 +47,119 @@ function showPage(pageName, clickedButton) {
         clickedButton.classList.add("active");
     }
 
+    if (pageName === "claims") {
+        loadClaimRequests();
+    }
+
     window.scrollTo({
         top: 0,
         behavior: "smooth"
     });
+
+}
+
+
+/* =====================================
+   CLAIMS PAGE CREATION
+   ===================================== */
+
+function createClaimsPage() {
+
+    const main = document.querySelector(".main-content");
+    const sidebar = document.querySelector(".sidebar");
+
+    if (!main || !sidebar) return;
+
+    if (document.getElementById("claimsPage")) return;
+
+    const claimsButton = document.createElement("button");
+
+    claimsButton.className = "nav-link";
+    claimsButton.textContent = "📨 Claim Requests";
+
+    claimsButton.addEventListener("click", function () {
+        showPage("claims", claimsButton);
+    });
+
+    const sidebarBottom = sidebar.querySelector(".sidebar-bottom");
+
+    if (sidebarBottom) {
+        sidebar.insertBefore(claimsButton, sidebarBottom);
+    }
+
+    const page = document.createElement("section");
+
+    page.id = "claimsPage";
+    page.className = "page";
+    page.hidden = true;
+
+    page.innerHTML = `
+
+        <div class="page-heading">
+
+            <span class="badge">SMART ITEM RECOVERY</span>
+
+            <h1>Claim Requests</h1>
+
+            <p class="muted">
+                Manage requests and track your claimed items.
+            </p>
+
+        </div>
+
+        <div class="section-heading">
+
+            <div>
+                <h2>Received Requests</h2>
+                <p class="muted">
+                    Requests sent by other users for your found items.
+                </p>
+            </div>
+
+        </div>
+
+        <div id="receivedClaims" class="claim-list">
+
+            <p class="muted">Loading requests...</p>
+
+        </div>
+
+        <div class="section-heading">
+
+            <div>
+                <h2>My Requests</h2>
+                <p class="muted">
+                    Check the status of items you have claimed.
+                </p>
+            </div>
+
+        </div>
+
+        <div id="sentClaims" class="claim-list">
+
+            <p class="muted">Loading requests...</p>
+
+        </div>
+
+        <button
+            type="button"
+            class="btn secondary"
+            id="refreshClaimsButton">
+            ↻ Refresh Requests
+        </button>
+
+        <p id="claimsMessage" class="message" role="status"></p>
+
+    `;
+
+    main.appendChild(page);
+
+    const refreshButton = document.getElementById(
+        "refreshClaimsButton"
+    );
+
+    refreshButton.addEventListener("click", loadClaimRequests);
+
 }
 
 
@@ -65,26 +176,32 @@ function openItems(type, clickedButton) {
     const search = document.getElementById("searchInput");
 
     if (type === "lost") {
-        heading.textContent = "Lost Items";
-        filter.value = "lost";
+
+        if (heading) heading.textContent = "Lost Items";
+        if (filter) filter.value = "lost";
+
     }
 
     else if (type === "found") {
-        heading.textContent = "Found Items";
-        filter.value = "found";
+
+        if (heading) heading.textContent = "Found Items";
+        if (filter) filter.value = "found";
+
     }
 
     else {
-        heading.textContent = "All Items";
-        filter.value = "all";
+
+        if (heading) heading.textContent = "All Items";
+        if (filter) filter.value = "all";
+
     }
 
-    if (search) {
-        search.value = "";
-    }
+    if (search) search.value = "";
 
     showPage("items", clickedButton);
+
     applyItemFilters();
+
 }
 
 
@@ -129,10 +246,14 @@ function applyItemFilters() {
             selectedType === type;
 
         if (matchesSearch && matchesType) {
+
             card.style.display = "";
             visibleCount++;
+
         } else {
+
             card.style.display = "none";
+
         }
 
     });
@@ -142,6 +263,7 @@ function applyItemFilters() {
     if (noItems) {
         noItems.hidden = visibleCount !== 0;
     }
+
 }
 
 
@@ -165,9 +287,8 @@ function focusSearch() {
 
     const search = document.getElementById("searchInput");
 
-    if (search) {
-        search.focus();
-    }
+    if (search) search.focus();
+
 }
 
 
@@ -205,13 +326,62 @@ function showMatch() {
    CLAIM ITEM
    ===================================== */
 
-function claimItem(itemName) {
+async function claimItem(item) {
 
-    alert(
+    // Static demo cards do not have Firestore IDs.
+
+    if (!item || typeof item !== "object" || !item.id) {
+
+        alert(
+            "DEMO ITEM\n\n" +
+            "This is a sample item and cannot receive real claim requests.\n\n" +
+            "Try claiming an item reported through FindIt."
+        );
+
+        return;
+
+    }
+
+    if (typeof window.finditCreateClaim !== "function") {
+
+        alert("Firebase is not ready. Please try again.");
+
+        return;
+
+    }
+
+    const confirmed = confirm(
         "CLAIM REQUEST\n\n" +
-        "Item: " + itemName +
-        "\n\nPlease contact the school staff to verify ownership."
+        "Item: " + item.name +
+        "\n\nDo you want to send a claim request?"
     );
+
+    if (!confirmed) return;
+
+    try {
+
+        await window.finditCreateClaim({
+            id: item.id
+        });
+
+        alert(
+            "SUCCESS!\n\n" +
+            "Your claim request has been sent.\n\n" +
+            "You can check its status in Claim Requests."
+        );
+
+    }
+
+    catch (error) {
+
+        console.error("Claim Error:", error);
+
+        alert(
+            "CLAIM REQUEST ERROR\n\n" +
+            error.message
+        );
+
+    }
 
 }
 
@@ -226,9 +396,7 @@ function reportLost() {
 
     const type = document.getElementById("itemType");
 
-    if (type) {
-        type.value = "lost";
-    }
+    if (type) type.value = "lost";
 
 }
 
@@ -239,9 +407,7 @@ function reportFound() {
 
     const type = document.getElementById("itemType");
 
-    if (type) {
-        type.value = "found";
-    }
+    if (type) type.value = "found";
 
 }
 
@@ -302,6 +468,10 @@ function addNewItem(
     card.className = "item-card";
     card.dataset.type = type;
 
+    if (itemId) {
+        card.dataset.itemId = itemId;
+    }
+
     card.innerHTML = `
 
         <div class="item-visual">
@@ -347,9 +517,16 @@ function addNewItem(
     const claimButton = card.querySelector(".claim-btn");
 
     if (claimButton) {
+
         claimButton.addEventListener("click", function () {
-            claimItem(name);
+
+            claimItem({
+                id: itemId,
+                name: name
+            });
+
         });
+
     }
 
     container.prepend(card);
@@ -409,6 +586,257 @@ async function loadFirestoreItems() {
 
 
 /* =====================================
+   LOAD CLAIM REQUESTS
+   ===================================== */
+
+async function loadClaimRequests() {
+
+    const receivedContainer = document.getElementById("receivedClaims");
+    const sentContainer = document.getElementById("sentClaims");
+    const message = document.getElementById("claimsMessage");
+
+    if (!receivedContainer || !sentContainer) return;
+
+    if (typeof window.finditLoadMyClaims !== "function") {
+
+        receivedContainer.textContent = "Firebase is not ready.";
+        sentContainer.textContent = "Firebase is not ready.";
+
+        return;
+
+    }
+
+    receivedContainer.innerHTML =
+        '<p class="muted">Loading received requests...</p>';
+
+    sentContainer.innerHTML =
+        '<p class="muted">Loading your requests...</p>';
+
+    try {
+
+        const claims = await window.finditLoadMyClaims();
+
+        const received = claims.filter(function (claim) {
+            return claim.requestType === "received";
+        });
+
+        const sent = claims.filter(function (claim) {
+            return claim.requestType === "sent";
+        });
+
+        renderReceivedClaims(received);
+        renderSentClaims(sent);
+
+        if (message) {
+            message.textContent = "Requests updated successfully.";
+        }
+
+    }
+
+    catch (error) {
+
+        console.error("Claim loading error:", error);
+
+        receivedContainer.textContent =
+            "Unable to load received requests.";
+
+        sentContainer.textContent =
+            "Unable to load your requests.";
+
+        if (message) {
+            message.textContent = error.message;
+        }
+
+    }
+
+}
+
+
+/* =====================================
+   RENDER RECEIVED REQUESTS
+   ===================================== */
+
+function renderReceivedClaims(claims) {
+
+    const container = document.getElementById("receivedClaims");
+
+    if (!container) return;
+
+    if (claims.length === 0) {
+
+        container.innerHTML = `
+            <div class="panel claim-card">
+                <h3>📭 No Received Requests</h3>
+                <p class="muted">
+                    Requests for your found items will appear here.
+                </p>
+            </div>
+        `;
+
+        return;
+
+    }
+
+    container.innerHTML = claims.map(function (claim) {
+
+        const name = escapeHTML(claim.claimantName || "User");
+        const itemName = escapeHTML(claim.itemName || "Unknown Item");
+        const status = escapeHTML(claim.status || "pending");
+
+        const actionButtons = claim.status === "pending"
+            ? `
+                <button
+                    class="btn primary"
+                    data-claim-action="accepted"
+                    data-claim-id="${escapeHTML(claim.id)}">
+                    ✓ Accept
+                </button>
+
+                <button
+                    class="btn secondary"
+                    data-claim-action="rejected"
+                    data-claim-id="${escapeHTML(claim.id)}">
+                    ✕ Reject
+                </button>
+            `
+            : "";
+
+        return `
+
+            <div class="panel claim-card">
+
+                <h3>${itemName}</h3>
+
+                <p>👤 Requested by: ${name}</p>
+
+                <p>
+                    Status:
+                    <strong class="claim-status ${status}">
+                        ${status.toUpperCase()}
+                    </strong>
+                </p>
+
+                <div class="claim-actions">
+                    ${actionButtons}
+                </div>
+
+            </div>
+
+        `;
+
+    }).join("");
+
+}
+
+
+/* =====================================
+   RENDER SENT REQUESTS
+   ===================================== */
+
+function renderSentClaims(claims) {
+
+    const container = document.getElementById("sentClaims");
+
+    if (!container) return;
+
+    if (claims.length === 0) {
+
+        container.innerHTML = `
+            <div class="panel claim-card">
+                <h3>📦 No Requests Yet</h3>
+                <p class="muted">
+                    Items you request will appear here.
+                </p>
+            </div>
+        `;
+
+        return;
+
+    }
+
+    container.innerHTML = claims.map(function (claim) {
+
+        const itemName = escapeHTML(claim.itemName || "Unknown Item");
+        const status = escapeHTML(claim.status || "pending");
+
+        return `
+
+            <div class="panel claim-card">
+
+                <h3>${itemName}</h3>
+
+                <p>
+                    Request Status:
+                    <strong class="claim-status ${status}">
+                        ${status.toUpperCase()}
+                    </strong>
+                </p>
+
+            </div>
+
+        `;
+
+    }).join("");
+
+}
+
+
+/* =====================================
+   ACCEPT / REJECT BUTTONS
+   ===================================== */
+
+async function updateClaimStatus(claimId, status) {
+
+    if (typeof window.finditUpdateClaimStatus !== "function") {
+
+        alert("Firebase is not ready.");
+
+        return;
+
+    }
+
+    const actionName = status === "accepted"
+        ? "accept"
+        : "reject";
+
+    const confirmed = confirm(
+        "Are you sure you want to " +
+        actionName +
+        " this claim request?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        await window.finditUpdateClaimStatus(
+            claimId,
+            status
+        );
+
+        alert(
+            "Request " + status.toUpperCase() + " successfully!"
+        );
+
+        await loadClaimRequests();
+
+    }
+
+    catch (error) {
+
+        console.error("Status update error:", error);
+
+        alert(
+            "Unable to update request.\n\n" +
+            error.message
+        );
+
+    }
+
+}
+
+
+/* =====================================
    AUTHENTICATION SCREEN CONTROL
    ===================================== */
 
@@ -424,6 +852,8 @@ function updateUserInterface(user) {
     const profileName = document.getElementById("profileName");
     const profileEmail = document.getElementById("profileEmail");
 
+    if (!authView || !appView) return;
+
     if (user) {
 
         authView.hidden = true;
@@ -431,12 +861,14 @@ function updateUserInterface(user) {
 
         const name = user.displayName || "User";
 
-        welcomeName.textContent = name;
-        profileName.textContent = name;
-        profileEmail.textContent = user.email || "";
+        if (welcomeName) welcomeName.textContent = name;
+        if (profileName) profileName.textContent = name;
+        if (profileEmail) profileEmail.textContent = user.email || "";
 
         if (signupForm) signupForm.hidden = true;
         if (loginForm) loginForm.hidden = true;
+
+        createClaimsPage();
 
         showPage("dashboard");
 
@@ -449,6 +881,9 @@ function updateUserInterface(user) {
         authView.hidden = false;
         appView.hidden = true;
 
+        firebaseItemsLoaded = false;
+        loadedFirestoreIds.clear();
+
         if (signupForm) signupForm.hidden = false;
         if (loginForm) loginForm.hidden = false;
 
@@ -458,7 +893,7 @@ function updateUserInterface(user) {
 
 
 /* =====================================
-   REPORT FORM
+   REPORT FORM AND PAGE SETUP
    ===================================== */
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -470,6 +905,29 @@ document.addEventListener("DOMContentLoaded", function () {
     const logoutButton = document.getElementById("logoutButton");
 
 
+    /* CREATE CLAIMS PAGE */
+
+    createClaimsPage();
+
+
+    /* CLAIM BUTTON EVENTS */
+
+    document.addEventListener("click", function (event) {
+
+        const button = event.target.closest("[data-claim-action]");
+
+        if (!button) return;
+
+        const claimId = button.dataset.claimId;
+        const status = button.dataset.claimAction;
+
+        updateClaimStatus(claimId, status);
+
+    });
+
+
+    /* SEARCH */
+
     if (searchInput) {
 
         searchInput.addEventListener("input", function () {
@@ -478,6 +936,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+
+    /* REPORT FORM */
 
     if (reportForm) {
 
@@ -514,9 +974,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
 
-            if (
-                typeof window.finditSaveItem !== "function"
-            ) {
+            if (typeof window.finditSaveItem !== "function") {
 
                 alert("Firebase is not ready. Please try again.");
 
@@ -535,7 +993,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             try {
 
-                await window.finditSaveItem({
+                const itemId = await window.finditSaveItem({
 
                     type: type,
                     name: name,
@@ -549,7 +1007,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     type,
                     name,
                     location,
-                    description
+                    description,
+                    itemId
                 );
 
 
@@ -567,7 +1026,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 alert(
                     "Unable to submit report.\n\n" +
-                    "Please check your Firebase connection and try again."
+                    error.message
                 );
 
             }
@@ -583,6 +1042,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+
+    /* LOGOUT */
 
     if (logoutButton) {
 
@@ -616,6 +1077,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+
+    /* ENTER KEY SEARCH */
 
     document.addEventListener("keydown", function (event) {
 
