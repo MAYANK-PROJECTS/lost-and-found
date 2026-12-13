@@ -1,8 +1,8 @@
 
 /* =====================================
    FINDIT - MAIN JAVASCRIPT
-   CLAIM REQUEST SYSTEM
-   ===================================== */
+   PRIVATE CONTACT + CLAIM SYSTEM
+===================================== */
 
 let currentFilter = "all";
 let loadedFirestoreIds = new Set();
@@ -11,7 +11,7 @@ let firebaseItemsLoaded = false;
 
 /* =====================================
    PAGE NAVIGATION
-   ===================================== */
+===================================== */
 
 function showPage(pageName, clickedButton) {
 
@@ -24,44 +24,32 @@ function showPage(pageName, clickedButton) {
     ];
 
     pages.forEach(function (id) {
-
         const page = document.getElementById(id);
-
         if (page) page.hidden = true;
-
     });
 
-    const selectedPage = document.getElementById(
-        pageName + "Page"
-    );
+    const selectedPage = document.getElementById(pageName + "Page");
 
-    if (selectedPage) {
-        selectedPage.hidden = false;
-    }
+    if (selectedPage) selectedPage.hidden = false;
 
     document.querySelectorAll(".nav-link").forEach(function (button) {
         button.classList.remove("active");
     });
 
-    if (clickedButton) {
-        clickedButton.classList.add("active");
-    }
+    if (clickedButton) clickedButton.classList.add("active");
 
-    if (pageName === "claims") {
-        loadClaimRequests();
-    }
+    if (pageName === "claims") loadClaimRequests();
 
     window.scrollTo({
         top: 0,
         behavior: "smooth"
     });
-
 }
 
 
 /* =====================================
    CLAIMS PAGE CREATION
-   ===================================== */
+===================================== */
 
 function createClaimsPage() {
 
@@ -69,7 +57,6 @@ function createClaimsPage() {
     const sidebar = document.querySelector(".sidebar");
 
     if (!main || !sidebar) return;
-
     if (document.getElementById("claimsPage")) return;
 
     const claimsButton = document.createElement("button");
@@ -94,51 +81,38 @@ function createClaimsPage() {
     page.hidden = true;
 
     page.innerHTML = `
-
         <div class="page-heading">
-
             <span class="badge">SMART ITEM RECOVERY</span>
-
             <h1>Claim Requests</h1>
-
             <p class="muted">
                 Manage requests and track your claimed items.
             </p>
-
         </div>
 
         <div class="section-heading">
-
             <div>
                 <h2>Received Requests</h2>
                 <p class="muted">
                     Requests sent by other users for your found items.
                 </p>
             </div>
-
         </div>
 
         <div id="receivedClaims" class="claim-list">
-
             <p class="muted">Loading requests...</p>
-
         </div>
 
         <div class="section-heading">
-
             <div>
                 <h2>My Requests</h2>
                 <p class="muted">
                     Check the status of items you have claimed.
                 </p>
             </div>
-
         </div>
 
         <div id="sentClaims" class="claim-list">
-
             <p class="muted">Loading requests...</p>
-
         </div>
 
         <button
@@ -149,23 +123,18 @@ function createClaimsPage() {
         </button>
 
         <p id="claimsMessage" class="message" role="status"></p>
-
     `;
 
     main.appendChild(page);
 
-    const refreshButton = document.getElementById(
-        "refreshClaimsButton"
-    );
-
-    refreshButton.addEventListener("click", loadClaimRequests);
-
+    document.getElementById("refreshClaimsButton")
+        .addEventListener("click", loadClaimRequests);
 }
 
 
 /* =====================================
    OPEN ITEMS
-   ===================================== */
+===================================== */
 
 function openItems(type, clickedButton) {
 
@@ -176,38 +145,28 @@ function openItems(type, clickedButton) {
     const search = document.getElementById("searchInput");
 
     if (type === "lost") {
-
         if (heading) heading.textContent = "Lost Items";
         if (filter) filter.value = "lost";
-
     }
-
     else if (type === "found") {
-
         if (heading) heading.textContent = "Found Items";
         if (filter) filter.value = "found";
-
     }
-
     else {
-
         if (heading) heading.textContent = "All Items";
         if (filter) filter.value = "all";
-
     }
 
     if (search) search.value = "";
 
     showPage("items", clickedButton);
-
     applyItemFilters();
-
 }
 
 
 /* =====================================
    SEARCH AND FILTER
-   ===================================== */
+===================================== */
 
 function applyItemFilters() {
 
@@ -226,51 +185,34 @@ function applyItemFilters() {
         : "all";
 
     const cards = container.querySelectorAll(".item-card");
-
     let visibleCount = 0;
 
     cards.forEach(function (card) {
 
         const name = card.querySelector("h3");
-
-        const itemName = name
-            ? name.textContent.toLowerCase()
-            : "";
-
+        const itemName = name ? name.textContent.toLowerCase() : "";
         const type = card.dataset.type || "";
 
         const matchesSearch = itemName.includes(searchText);
-
         const matchesType =
-            selectedType === "all" ||
-            selectedType === type;
+            selectedType === "all" || selectedType === type;
 
         if (matchesSearch && matchesType) {
-
             card.style.display = "";
             visibleCount++;
-
         } else {
-
             card.style.display = "none";
-
         }
-
     });
 
     const noItems = document.getElementById("noItems");
 
-    if (noItems) {
-        noItems.hidden = visibleCount !== 0;
-    }
-
+    if (noItems) noItems.hidden = visibleCount !== 0;
 }
-
 
 function searchItems() {
     applyItemFilters();
 }
-
 
 function filterItems() {
     applyItemFilters();
@@ -279,7 +221,7 @@ function filterItems() {
 
 /* =====================================
    SEARCH BUTTON
-   ===================================== */
+===================================== */
 
 function focusSearch() {
 
@@ -288,13 +230,12 @@ function focusSearch() {
     const search = document.getElementById("searchInput");
 
     if (search) search.focus();
-
 }
 
 
 /* =====================================
    ITEM DETAILS
-   ===================================== */
+===================================== */
 
 function viewItem(itemName) {
 
@@ -303,13 +244,12 @@ function viewItem(itemName) {
         "Item: " + itemName +
         "\n\nFor more information, contact your school staff."
     );
-
 }
 
 
 /* =====================================
    POSSIBLE MATCH
-   ===================================== */
+===================================== */
 
 function showMatch() {
 
@@ -318,36 +258,27 @@ function showMatch() {
         "FindIt has identified a possible matching item.\n\n" +
         "Please verify the item with school staff before claiming."
     );
-
 }
 
 
 /* =====================================
    CLAIM ITEM
-   ===================================== */
+===================================== */
 
 async function claimItem(item) {
 
-    // Static demo cards do not have Firestore IDs.
-
     if (!item || typeof item !== "object" || !item.id) {
-
         alert(
             "DEMO ITEM\n\n" +
-            "This is a sample item and cannot receive real claim requests.\n\n" +
-            "Try claiming an item reported through FindIt."
+            "This sample item cannot receive real claim requests.\n\n" +
+            "Try an item reported through FindIt."
         );
-
         return;
-
     }
 
     if (typeof window.finditCreateClaim !== "function") {
-
         alert("Firebase is not ready. Please try again.");
-
         return;
-
     }
 
     const confirmed = confirm(
@@ -367,28 +298,20 @@ async function claimItem(item) {
         alert(
             "SUCCESS!\n\n" +
             "Your claim request has been sent.\n\n" +
-            "You can check its status in Claim Requests."
+            "Check its status in Claim Requests."
         );
 
-    }
-
-    catch (error) {
+    } catch (error) {
 
         console.error("Claim Error:", error);
-
-        alert(
-            "CLAIM REQUEST ERROR\n\n" +
-            error.message
-        );
-
+        alert("CLAIM REQUEST ERROR\n\n" + error.message);
     }
-
 }
 
 
 /* =====================================
    REPORT LOST / FOUND
-   ===================================== */
+===================================== */
 
 function reportLost() {
 
@@ -397,9 +320,7 @@ function reportLost() {
     const type = document.getElementById("itemType");
 
     if (type) type.value = "lost";
-
 }
-
 
 function reportFound() {
 
@@ -408,13 +329,12 @@ function reportFound() {
     const type = document.getElementById("itemType");
 
     if (type) type.value = "found";
-
 }
 
 
 /* =====================================
    SAFE HTML
-   ===================================== */
+===================================== */
 
 function escapeHTML(value) {
 
@@ -429,35 +349,30 @@ function escapeHTML(value) {
         };
 
         return replacements[char];
-
     });
-
 }
 
 
 /* =====================================
    ADD ITEM CARD
-   ===================================== */
+===================================== */
 
 function addNewItem(
     type,
     name,
     location,
     description,
-    itemId
+    itemId,
+    claimed
 ) {
 
     const container = document.getElementById("itemsContainer");
 
     if (!container) return;
 
-    if (itemId && loadedFirestoreIds.has(itemId)) {
-        return;
-    }
+    if (itemId && loadedFirestoreIds.has(itemId)) return;
 
-    if (itemId) {
-        loadedFirestoreIds.add(itemId);
-    }
+    if (itemId) loadedFirestoreIds.add(itemId);
 
     const safeName = escapeHTML(name);
     const safeLocation = escapeHTML(location);
@@ -468,85 +383,69 @@ function addNewItem(
     card.className = "item-card";
     card.dataset.type = type;
 
-    if (itemId) {
-        card.dataset.itemId = itemId;
-    }
+    if (itemId) card.dataset.itemId = itemId;
+
+    const claimButtonHTML = type === "found"
+        ? (
+            claimed
+            ? `<button class="claim-btn" disabled>✓ Already Claimed</button>`
+            : `<button class="claim-btn">🤝 Claim Item</button>`
+        )
+        : "";
 
     card.innerHTML = `
-
         <div class="item-visual">
-
-            <div class="dynamic-item-image">
-                📦
-            </div>
+            <div class="dynamic-item-image">📦</div>
 
             <span class="status ${type}">
                 ${type === "lost" ? "🔴 Lost" : "🟢 Found"}
             </span>
-
         </div>
 
         <div class="item-info">
-
             <h3>${safeName}</h3>
-
             <p>📍 ${safeLocation}</p>
-
             <p>${safeDescription}</p>
 
             <button class="details-button">
                 View Details
             </button>
 
-            ${
-                type === "found"
-                ? `<button class="claim-btn">🤝 Claim Item</button>`
-                : ""
-            }
-
+            ${claimButtonHTML}
         </div>
-
     `;
 
-    const detailsButton = card.querySelector(".details-button");
-
-    detailsButton.addEventListener("click", function () {
-        viewItem(name);
-    });
+    card.querySelector(".details-button")
+        .addEventListener("click", function () {
+            viewItem(name);
+        });
 
     const claimButton = card.querySelector(".claim-btn");
 
-    if (claimButton) {
+    if (claimButton && !claimed) {
 
         claimButton.addEventListener("click", function () {
-
             claimItem({
                 id: itemId,
                 name: name
             });
-
         });
-
     }
 
     container.prepend(card);
-
     applyItemFilters();
-
 }
 
 
 /* =====================================
    LOAD FIRESTORE ITEMS
-   ===================================== */
+===================================== */
 
 async function loadFirestoreItems() {
 
     if (firebaseItemsLoaded) return;
 
-    if (typeof window.finditLoadItems !== "function") {
-        return;
-    }
+    if (typeof window.finditLoadItems !== "function") return;
 
     try {
 
@@ -558,36 +457,29 @@ async function loadFirestoreItems() {
 
             if (!item.name || !item.type) return;
 
-            if (item.type !== "lost" && item.type !== "found") {
-                return;
-            }
+            if (item.type !== "lost" && item.type !== "found") return;
 
             addNewItem(
                 item.type,
                 item.name,
                 item.location || "Location not specified",
                 item.description || "No description provided",
-                item.id
+                item.id,
+                item.claimed === true
             );
-
         });
 
         firebaseItemsLoaded = true;
 
-    }
-
-    catch (error) {
-
+    } catch (error) {
         console.error("FindIt loading error:", error);
-
     }
-
 }
 
 
 /* =====================================
    LOAD CLAIM REQUESTS
-   ===================================== */
+===================================== */
 
 async function loadClaimRequests() {
 
@@ -598,12 +490,9 @@ async function loadClaimRequests() {
     if (!receivedContainer || !sentContainer) return;
 
     if (typeof window.finditLoadMyClaims !== "function") {
-
         receivedContainer.textContent = "Firebase is not ready.";
         sentContainer.textContent = "Firebase is not ready.";
-
         return;
-
     }
 
     receivedContainer.innerHTML =
@@ -627,34 +516,41 @@ async function loadClaimRequests() {
         renderReceivedClaims(received);
         renderSentClaims(sent);
 
-        if (message) {
-            message.textContent = "Requests updated successfully.";
-        }
+        if (message) message.textContent = "Requests updated successfully.";
 
-    }
-
-    catch (error) {
+    } catch (error) {
 
         console.error("Claim loading error:", error);
 
-        receivedContainer.textContent =
-            "Unable to load received requests.";
+        receivedContainer.textContent = "Unable to load received requests.";
+        sentContainer.textContent = "Unable to load your requests.";
 
-        sentContainer.textContent =
-            "Unable to load your requests.";
-
-        if (message) {
-            message.textContent = error.message;
-        }
-
+        if (message) message.textContent = error.message;
     }
+}
 
+
+/* =====================================
+   ACCEPTED CONTACT BUTTON
+===================================== */
+
+function acceptedContactButton(claim) {
+
+    if (claim.status !== "accepted") return "";
+
+    return `
+        <button
+            class="btn primary"
+            data-contact-claim-id="${escapeHTML(claim.id)}">
+            📞 View Contact
+        </button>
+    `;
 }
 
 
 /* =====================================
    RENDER RECEIVED REQUESTS
-   ===================================== */
+===================================== */
 
 function renderReceivedClaims(claims) {
 
@@ -674,7 +570,6 @@ function renderReceivedClaims(claims) {
         `;
 
         return;
-
     }
 
     container.innerHTML = claims.map(function (claim) {
@@ -699,14 +594,11 @@ function renderReceivedClaims(claims) {
                     ✕ Reject
                 </button>
             `
-            : "";
+            : acceptedContactButton(claim);
 
         return `
-
             <div class="panel claim-card">
-
                 <h3>${itemName}</h3>
-
                 <p>👤 Requested by: ${name}</p>
 
                 <p>
@@ -719,19 +611,16 @@ function renderReceivedClaims(claims) {
                 <div class="claim-actions">
                     ${actionButtons}
                 </div>
-
             </div>
-
         `;
 
     }).join("");
-
 }
 
 
 /* =====================================
    RENDER SENT REQUESTS
-   ===================================== */
+===================================== */
 
 function renderSentClaims(claims) {
 
@@ -751,7 +640,6 @@ function renderSentClaims(claims) {
         `;
 
         return;
-
     }
 
     container.innerHTML = claims.map(function (claim) {
@@ -760,9 +648,7 @@ function renderSentClaims(claims) {
         const status = escapeHTML(claim.status || "pending");
 
         return `
-
             <div class="panel claim-card">
-
                 <h3>${itemName}</h3>
 
                 <p>
@@ -772,32 +658,62 @@ function renderSentClaims(claims) {
                     </strong>
                 </p>
 
+                <div class="claim-actions">
+                    ${acceptedContactButton(claim)}
+                </div>
             </div>
-
         `;
 
     }).join("");
+}
 
+
+/* =====================================
+   VIEW ACCEPTED CONTACT
+===================================== */
+
+async function viewAcceptedContact(claimId) {
+
+    if (typeof window.finditGetAcceptedContact !== "function") {
+        alert("Contact service is not ready.");
+        return;
+    }
+
+    try {
+
+        const contact = await window.finditGetAcceptedContact(claimId);
+
+        alert(
+            "PRIVATE CONTACT DETAILS\n\n" +
+            "Contact Name: " + contact.contactName +
+            "\nContact Information: " + contact.contactInfo +
+            "\n\nPlease use these details responsibly."
+        );
+
+    } catch (error) {
+
+        console.error("Contact access error:", error);
+
+        alert(
+            "CONTACT ACCESS ERROR\n\n" +
+            error.message
+        );
+    }
 }
 
 
 /* =====================================
    ACCEPT / REJECT BUTTONS
-   ===================================== */
+===================================== */
 
 async function updateClaimStatus(claimId, status) {
 
     if (typeof window.finditUpdateClaimStatus !== "function") {
-
         alert("Firebase is not ready.");
-
         return;
-
     }
 
-    const actionName = status === "accepted"
-        ? "accept"
-        : "reject";
+    const actionName = status === "accepted" ? "accept" : "reject";
 
     const confirmed = confirm(
         "Are you sure you want to " +
@@ -809,36 +725,24 @@ async function updateClaimStatus(claimId, status) {
 
     try {
 
-        await window.finditUpdateClaimStatus(
-            claimId,
-            status
-        );
+        await window.finditUpdateClaimStatus(claimId, status);
 
-        alert(
-            "Request " + status.toUpperCase() + " successfully!"
-        );
+        alert("Request " + status.toUpperCase() + " successfully!");
 
         await loadClaimRequests();
 
-    }
-
-    catch (error) {
+    } catch (error) {
 
         console.error("Status update error:", error);
 
-        alert(
-            "Unable to update request.\n\n" +
-            error.message
-        );
-
+        alert("Unable to update request.\n\n" + error.message);
     }
-
 }
 
 
 /* =====================================
    AUTHENTICATION SCREEN CONTROL
-   ===================================== */
+===================================== */
 
 function updateUserInterface(user) {
 
@@ -869,14 +773,10 @@ function updateUserInterface(user) {
         if (loginForm) loginForm.hidden = true;
 
         createClaimsPage();
-
         showPage("dashboard");
-
         loadFirestoreItems();
 
-    }
-
-    else {
+    } else {
 
         authView.hidden = false;
         appView.hidden = true;
@@ -886,54 +786,51 @@ function updateUserInterface(user) {
 
         if (signupForm) signupForm.hidden = false;
         if (loginForm) loginForm.hidden = false;
-
     }
-
 }
 
 
 /* =====================================
    REPORT FORM AND PAGE SETUP
-   ===================================== */
+===================================== */
 
 document.addEventListener("DOMContentLoaded", function () {
 
     const searchInput = document.getElementById("searchInput");
-
     const reportForm = document.getElementById("reportForm");
-
     const logoutButton = document.getElementById("logoutButton");
-
-
-    /* CREATE CLAIMS PAGE */
 
     createClaimsPage();
 
 
-    /* CLAIM BUTTON EVENTS */
+    /* CLAIM ACTIONS */
 
     document.addEventListener("click", function (event) {
 
-        const button = event.target.closest("[data-claim-action]");
+        const actionButton = event.target.closest("[data-claim-action]");
 
-        if (!button) return;
+        if (actionButton) {
 
-        const claimId = button.dataset.claimId;
-        const status = button.dataset.claimAction;
+            updateClaimStatus(
+                actionButton.dataset.claimId,
+                actionButton.dataset.claimAction
+            );
 
-        updateClaimStatus(claimId, status);
+            return;
+        }
 
+        const contactButton = event.target.closest("[data-contact-claim-id]");
+
+        if (contactButton) {
+            viewAcceptedContact(contactButton.dataset.contactClaimId);
+        }
     });
 
 
     /* SEARCH */
 
     if (searchInput) {
-
-        searchInput.addEventListener("input", function () {
-            applyItemFilters();
-        });
-
+        searchInput.addEventListener("input", applyItemFilters);
     }
 
 
@@ -946,17 +843,11 @@ document.addEventListener("DOMContentLoaded", function () {
             event.preventDefault();
 
             const type = document.getElementById("itemType").value;
-
             const name = document.getElementById("itemName").value.trim();
-
             const location = document.getElementById("itemLocation").value.trim();
-
             const description = document.getElementById("itemDescription").value.trim();
-
             const contactName = document.getElementById("contactName").value.trim();
-
             const contactInfo = document.getElementById("contactInfo").value.trim();
-
 
             if (
                 !type ||
@@ -966,22 +857,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 !contactName ||
                 !contactInfo
             ) {
-
                 alert("Please fill all the fields.");
-
                 return;
-
             }
-
 
             if (typeof window.finditSaveItem !== "function") {
-
                 alert("Firebase is not ready. Please try again.");
-
                 return;
-
             }
-
 
             const submitButton = reportForm.querySelector(
                 'button[type="submit"]'
@@ -990,7 +873,6 @@ document.addEventListener("DOMContentLoaded", function () {
             submitButton.disabled = true;
             submitButton.textContent = "Submitting...";
 
-
             try {
 
                 const itemId = await window.finditSaveItem({
@@ -998,19 +880,20 @@ document.addEventListener("DOMContentLoaded", function () {
                     type: type,
                     name: name,
                     location: location,
-                    description: description
+                    description: description,
+                    contactName: contactName,
+                    contactInfo: contactInfo
 
                 });
-
 
                 addNewItem(
                     type,
                     name,
                     location,
                     description,
-                    itemId
+                    itemId,
+                    false
                 );
-
 
                 reportForm.reset();
 
@@ -1018,9 +901,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 openItems(type);
 
-            }
-
-            catch (error) {
+            } catch (error) {
 
                 console.error("Report error:", error);
 
@@ -1029,17 +910,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     error.message
                 );
 
-            }
-
-            finally {
+            } finally {
 
                 submitButton.disabled = false;
                 submitButton.textContent = "🚀 Submit Report";
-
             }
-
         });
-
     }
 
 
@@ -1052,29 +928,16 @@ document.addEventListener("DOMContentLoaded", function () {
             if (typeof window.finditLogout === "function") {
 
                 try {
-
                     await window.finditLogout();
-
-                }
-
-                catch (error) {
-
+                } catch (error) {
                     console.error("Logout error:", error);
-
                     alert("Unable to logout. Please try again.");
-
                 }
 
-            }
-
-            else {
-
+            } else {
                 alert("Firebase authentication is not ready.");
-
             }
-
         });
-
     }
 
 
@@ -1086,13 +949,12 @@ document.addEventListener("DOMContentLoaded", function () {
             event.key === "Enter" &&
             document.activeElement === searchInput
         ) {
-
             event.preventDefault();
-
             searchItems();
-
         }
-
     });
 
 });
+
+
+console.log("FindIt Private Contact Interface Ready!");
