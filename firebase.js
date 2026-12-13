@@ -8,11 +8,13 @@ import {
     collection,
     addDoc,
     getDocs,
+    getDoc,
     serverTimestamp,
     query,
     where,
     doc,
-    updateDoc
+    updateDoc,
+    runTransaction
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 import {
@@ -47,7 +49,7 @@ const auth = getAuth(app);
 console.log("FindIt Firebase initialized!");
 
 
-/* HTML ELEMENTS */
+/* AUTH ELEMENTS */
 
 const signupForm = document.getElementById("signupForm");
 const loginForm = document.getElementById("loginForm");
@@ -78,9 +80,7 @@ if (signupForm) {
             showAuthMessage("Creating your account...");
 
             const result = await createUserWithEmailAndPassword(
-                auth,
-                email,
-                password
+                auth, email, password
             );
 
             await updateProfile(result.user, {
@@ -92,7 +92,6 @@ if (signupForm) {
             }
 
             showAuthMessage("Account created successfully!");
-
             signupForm.reset();
 
         } catch (error) {
@@ -123,9 +122,7 @@ if (loginForm) {
             showAuthMessage("Logging in...");
 
             await signInWithEmailAndPassword(
-                auth,
-                email,
-                password
+                auth, email, password
             );
 
             showAuthMessage("Login successful!");
@@ -173,18 +170,16 @@ window.finditSaveItem = async function (item) {
         throw new Error("Please login before reporting an item.");
     }
 
-    const itemData = {
-        type: item.type,
-        name: item.name,
-        location: item.location,
-        description: item.description,
-        ownerUid: auth.currentUser.uid,
-        createdAt: serverTimestamp()
-    };
-
     const result = await addDoc(
         collection(db, "items"),
-        itemData
+        {
+            type: item.type,
+            name: item.name,
+            location: item.location,
+            description: item.description,
+            ownerUid: auth.currentUser.uid,
+            createdAt: serverTimestamp()
+        }
     );
 
     console.log("Item saved:", result.id);
@@ -206,18 +201,14 @@ window.finditLoadItems = async function () {
         collection(db, "items")
     );
 
-    const items = [];
+    return snapshot.docs.map(function (document) {
 
-    snapshot.forEach(function (document) {
-
-        items.push({
+        return {
             id: document.id,
             ...document.data()
-        });
+        };
 
     });
-
-    return items;
 
 };
 
@@ -232,58 +223,71 @@ window.finditCreateClaim = async function (item) {
         throw new Error("Please login before claiming an item.");
     }
 
-    if (!item || !item.id || !item.ownerUid) {
-        throw new Error("This item is not available for claiming.");
+    if (!item || !item.id) {
+        throw new Error("Invalid item. Please refresh the page.");
     }
 
-    if (item.type !== "found") {
-        throw new Error("Only found items can be claimed.");
-    }
+    const itemRef = doc(db, "items", item.id);
 
-    if (item.ownerUid === user.uid) {
-        throw new Error("You cannot claim your own item.");
-    }
+    // One request document per item and claimant
+    const claimId = item.id + "_" + user.uid;
 
-    // Prevent duplicate pending requests
-    const existingQuery = query(
-        collection(db, "claims"),
-        where("claimantUid", "==", user.uid),
-        where("itemId", "==", item.id)
-    );
+    const claimRef = doc(db, "claims", claimId);
 
-    const existingRequests = await getDocs(existingQuery);
+    return await runTransaction(db, async function (transaction) {
 
-    const alreadyPending = existingRequests.docs.some(function (request) {
-        return request.data().status === "pending";
+        const itemSnapshot = await transaction.get(itemRef);
+
+        if (!itemSnapshot.exists()) {
+            throw new Error("This item no longer exists.");
+        }
+
+        const itemData = itemSnapshot.data();
+
+        if (itemData.type !== "found") {
+            throw new Error("Only found items can be claimed.");
+        }
+
+        if (itemData.ownerUid === user.uid) {
+            throw new Error("You cannot claim your own item.");
+        }
+
+        const claimSnapshot = await transaction.get(claimRef);
+
+        if (claimSnapshot.exists()) {
+
+            const oldStatus = claimSnapshot.data().status;
+
+            if (oldStatus === "pending") {
+                throw new Error("You already have a pending request for this item.");
+            }
+
+            if (oldStatus === "accepted") {
+                throw new Error("Your claim for this item has already been accepted.");
+            }
+
+        }
+
+        const claimData = {
+            itemId: item.id,
+            itemName: itemData.name,
+            claimantUid: user.uid,
+            claimantName: user.displayName || "User",
+            ownerUid: itemData.ownerUid,
+            status: "pending",
+            createdAt: serverTimestamp()
+        };
+
+        transaction.set(claimRef, claimData);
+
+        return claimId;
+
     });
-
-    if (alreadyPending) {
-        throw new Error("You have already requested this item.");
-    }
-
-    const claimData = {
-        itemId: item.id,
-        itemName: item.name,
-        claimantUid: user.uid,
-        claimantName: user.displayName || "User",
-        ownerUid: item.ownerUid,
-        status: "pending",
-        createdAt: serverTimestamp()
-    };
-
-    const result = await addDoc(
-        collection(db, "claims"),
-        claimData
-    );
-
-    console.log("Claim request created:", result.id);
-
-    return result.id;
 
 };
 
 
-/* LOAD CLAIM REQUESTS */
+/* LOAD MY CLAIMS */
 
 window.finditLoadMyClaims = async function () {
 
@@ -295,20 +299,22 @@ window.finditLoadMyClaims = async function () {
 
     const claimsCollection = collection(db, "claims");
 
-    // Requests sent by the logged-in user
     const sentQuery = query(
         claimsCollection,
         where("claimantUid", "==", user.uid)
     );
 
-    // Requests received by the logged-in user
     const receivedQuery = query(
         claimsCollection,
         where("ownerUid", "==", user.uid)
     );
 
-    const sentSnapshot = await getDocs(sentQuery);
-    const receivedSnapshot = await getDocs(receivedQuery);
+    const [sentSnapshot, receivedSnapshot] = await Promise.all([
+
+        getDocs(sentQuery),
+        getDocs(receivedQuery)
+
+    ]);
 
     const claims = [];
 
@@ -337,7 +343,7 @@ window.finditLoadMyClaims = async function () {
 };
 
 
-/* ACCEPT OR REJECT CLAIM */
+/* ACCEPT / REJECT CLAIM */
 
 window.finditUpdateClaimStatus = async function (claimId, status) {
 
@@ -355,12 +361,32 @@ window.finditUpdateClaimStatus = async function (claimId, status) {
         throw new Error("Claim request ID is missing.");
     }
 
-    await updateDoc(
-        doc(db, "claims", claimId),
-        {
-            status: status
+    const claimRef = doc(db, "claims", claimId);
+
+    await runTransaction(db, async function (transaction) {
+
+        const claimSnapshot = await transaction.get(claimRef);
+
+        if (!claimSnapshot.exists()) {
+            throw new Error("Claim request not found.");
         }
-    );
+
+        const claimData = claimSnapshot.data();
+
+        if (claimData.ownerUid !== user.uid) {
+            throw new Error("Only the item owner can update this request.");
+        }
+
+        if (claimData.status !== "pending") {
+            throw new Error("This request has already been processed.");
+        }
+
+        transaction.update(claimRef, {
+            status: status,
+            reviewedAt: serverTimestamp()
+        });
+
+    });
 
     console.log("Claim status updated:", status);
 
@@ -368,3 +394,5 @@ window.finditUpdateClaimStatus = async function (claimId, status) {
 
 };
 
+
+console.log("FindIt Claim System Ready!");
