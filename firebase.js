@@ -8,7 +8,11 @@ import {
     collection,
     addDoc,
     getDocs,
-    serverTimestamp
+    serverTimestamp,
+    query,
+    where,
+    doc,
+    updateDoc
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 import {
@@ -83,7 +87,6 @@ if (signupForm) {
                 displayName: name
             });
 
-            // IMPORTANT: Refresh dashboard after name update
             if (typeof window.updateUserInterface === "function") {
                 window.updateUserInterface(result.user);
             }
@@ -95,7 +98,6 @@ if (signupForm) {
         } catch (error) {
 
             console.error("Signup Error:", error);
-
             showAuthMessage("Signup Error: " + error.message);
 
         }
@@ -127,13 +129,11 @@ if (loginForm) {
             );
 
             showAuthMessage("Login successful!");
-
             loginForm.reset();
 
         } catch (error) {
 
             console.error("Login Error:", error);
-
             showAuthMessage("Login Error: " + error.message);
 
         }
@@ -220,3 +220,151 @@ window.finditLoadItems = async function () {
     return items;
 
 };
+
+
+/* CREATE CLAIM REQUEST */
+
+window.finditCreateClaim = async function (item) {
+
+    const user = auth.currentUser;
+
+    if (!user) {
+        throw new Error("Please login before claiming an item.");
+    }
+
+    if (!item || !item.id || !item.ownerUid) {
+        throw new Error("This item is not available for claiming.");
+    }
+
+    if (item.type !== "found") {
+        throw new Error("Only found items can be claimed.");
+    }
+
+    if (item.ownerUid === user.uid) {
+        throw new Error("You cannot claim your own item.");
+    }
+
+    // Prevent duplicate pending requests
+    const existingQuery = query(
+        collection(db, "claims"),
+        where("claimantUid", "==", user.uid),
+        where("itemId", "==", item.id)
+    );
+
+    const existingRequests = await getDocs(existingQuery);
+
+    const alreadyPending = existingRequests.docs.some(function (request) {
+        return request.data().status === "pending";
+    });
+
+    if (alreadyPending) {
+        throw new Error("You have already requested this item.");
+    }
+
+    const claimData = {
+        itemId: item.id,
+        itemName: item.name,
+        claimantUid: user.uid,
+        claimantName: user.displayName || "User",
+        ownerUid: item.ownerUid,
+        status: "pending",
+        createdAt: serverTimestamp()
+    };
+
+    const result = await addDoc(
+        collection(db, "claims"),
+        claimData
+    );
+
+    console.log("Claim request created:", result.id);
+
+    return result.id;
+
+};
+
+
+/* LOAD CLAIM REQUESTS */
+
+window.finditLoadMyClaims = async function () {
+
+    const user = auth.currentUser;
+
+    if (!user) {
+        throw new Error("Please login to view claim requests.");
+    }
+
+    const claimsCollection = collection(db, "claims");
+
+    // Requests sent by the logged-in user
+    const sentQuery = query(
+        claimsCollection,
+        where("claimantUid", "==", user.uid)
+    );
+
+    // Requests received by the logged-in user
+    const receivedQuery = query(
+        claimsCollection,
+        where("ownerUid", "==", user.uid)
+    );
+
+    const sentSnapshot = await getDocs(sentQuery);
+    const receivedSnapshot = await getDocs(receivedQuery);
+
+    const claims = [];
+
+    sentSnapshot.forEach(function (document) {
+
+        claims.push({
+            id: document.id,
+            ...document.data(),
+            requestType: "sent"
+        });
+
+    });
+
+    receivedSnapshot.forEach(function (document) {
+
+        claims.push({
+            id: document.id,
+            ...document.data(),
+            requestType: "received"
+        });
+
+    });
+
+    return claims;
+
+};
+
+
+/* ACCEPT OR REJECT CLAIM */
+
+window.finditUpdateClaimStatus = async function (claimId, status) {
+
+    const user = auth.currentUser;
+
+    if (!user) {
+        throw new Error("Please login first.");
+    }
+
+    if (!["accepted", "rejected"].includes(status)) {
+        throw new Error("Invalid claim status.");
+    }
+
+    if (!claimId) {
+        throw new Error("Claim request ID is missing.");
+    }
+
+    await updateDoc(
+        doc(db, "claims", claimId),
+        {
+            status: status
+        }
+    );
+
+    console.log("Claim status updated:", status);
+
+    return true;
+
+};
+
