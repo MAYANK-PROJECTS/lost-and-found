@@ -101,13 +101,11 @@ if (signupForm) {
             }
 
             showAuthMessage("Account created successfully!");
-
             signupForm.reset();
 
         } catch (error) {
 
             console.error("Signup Error:", error);
-
             showAuthMessage("Signup Error: " + error.message);
         }
     });
@@ -138,7 +136,6 @@ if (loginForm) {
             );
 
             showAuthMessage("Login successful!");
-
             loginForm.reset();
 
             if (typeof window.updateUserInterface === "function") {
@@ -148,7 +145,6 @@ if (loginForm) {
         } catch (error) {
 
             console.error("Login Error:", error);
-
             showAuthMessage("Login Error: " + error.message);
         }
     });
@@ -162,7 +158,6 @@ if (loginForm) {
 window.finditLogout = async function () {
 
     await signOut(auth);
-
     showAuthMessage("You have logged out successfully.");
 };
 
@@ -268,9 +263,7 @@ window.finditCreateClaim = async function (item) {
     }
 
     const itemRef = doc(db, "items", item.id);
-
     const claimId = item.id + "_" + user.uid;
-
     const claimRef = doc(db, "claims", claimId);
 
     return await runTransaction(db, async function (transaction) {
@@ -289,6 +282,10 @@ window.finditCreateClaim = async function (item) {
 
         if (itemData.ownerUid === user.uid) {
             throw new Error("You cannot claim your own item.");
+        }
+
+        if (itemData.status === "returned") {
+            throw new Error("This item has already been returned.");
         }
 
         if (itemData.claimed === true) {
@@ -417,11 +414,14 @@ window.finditUpdateClaimStatus = async function (claimId, status) {
         if (status === "accepted") {
 
             const itemRef = doc(db, "items", claimData.itemId);
-
             const itemSnapshot = await transaction.get(itemRef);
 
             if (!itemSnapshot.exists()) {
                 throw new Error("Item no longer exists.");
+            }
+
+            if (itemSnapshot.data().status === "returned") {
+                throw new Error("This item has already been returned.");
             }
 
             if (itemSnapshot.data().claimed === true) {
@@ -459,7 +459,6 @@ window.finditGetAcceptedContact = async function (claimId) {
     }
 
     const claimRef = doc(db, "claims", claimId);
-
     const claimSnapshot = await getDoc(claimRef);
 
     if (!claimSnapshot.exists()) {
@@ -479,7 +478,6 @@ window.finditGetAcceptedContact = async function (claimId) {
     }
 
     const contactRef = doc(db, "itemContacts", claim.itemId);
-
     const contactSnapshot = await getDoc(contactRef);
 
     if (!contactSnapshot.exists()) {
@@ -525,6 +523,53 @@ window.finditLoadMyReports = async function () {
             ...document.data()
         };
     });
+};
+
+
+/* =====================================
+   MARK ITEM AS RETURNED
+===================================== */
+
+window.finditMarkAsReturned = async function (itemId) {
+
+    const user = auth.currentUser;
+
+    if (!user) {
+        throw new Error("Please login first.");
+    }
+
+    if (!itemId) {
+        throw new Error("Invalid item ID.");
+    }
+
+    const itemRef = doc(db, "items", itemId);
+
+    await runTransaction(db, async function (transaction) {
+
+        const itemSnapshot = await transaction.get(itemRef);
+
+        if (!itemSnapshot.exists()) {
+            throw new Error("Item not found.");
+        }
+
+        const itemData = itemSnapshot.data();
+
+        if (itemData.ownerUid !== user.uid) {
+            throw new Error("Only the report owner can mark this item as returned.");
+        }
+
+        if (itemData.status === "returned") {
+            throw new Error("This item is already marked as returned.");
+        }
+
+        transaction.update(itemRef, {
+            status: "returned"
+        });
+    });
+
+    console.log("Item marked as returned:", itemId);
+
+    return true;
 };
 
 
