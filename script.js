@@ -1,4 +1,3 @@
-
 /* =====================================
    FINDIT - MAIN JAVASCRIPT
    PRIVATE CONTACT + CLAIM SYSTEM
@@ -15,13 +14,14 @@ let firebaseItemsLoaded = false;
 
 function showPage(pageName, clickedButton) {
 
-    const pages = [
-        "dashboardPage",
-        "itemsPage",
-        "reportPage",
-        "profilePage",
-        "claimsPage"
-    ];
+   const pages = [
+    "dashboardPage",
+    "itemsPage",
+    "reportPage",
+    "profilePage",
+    "claimsPage",
+    "myReportsPage"
+];
 
     pages.forEach(function (id) {
         const page = document.getElementById(id);
@@ -38,8 +38,8 @@ function showPage(pageName, clickedButton) {
 
     if (clickedButton) clickedButton.classList.add("active");
 
-    if (pageName === "claims") loadClaimRequests();
-
+   if (pageName === "claims") loadClaimRequests();
+if (pageName === "myReports") loadMyReports();
     window.scrollTo({
         top: 0,
         behavior: "smooth"
@@ -52,6 +52,7 @@ function showPage(pageName, clickedButton) {
 ===================================== */
 
 function createClaimsPage() {
+   createMyReportsPage();
 
     const main = document.querySelector(".main-content");
     const sidebar = document.querySelector(".sidebar");
@@ -135,6 +136,174 @@ function createClaimsPage() {
 /* =====================================
    OPEN ITEMS
 ===================================== */
+
+/* =====================================
+   MY REPORTS PAGE
+===================================== */
+
+function createMyReportsPage() {
+
+    const main = document.querySelector(".main-content");
+    const sidebar = document.querySelector(".sidebar");
+
+    if (!main || !sidebar) return;
+    if (document.getElementById("myReportsPage")) return;
+
+    const reportsButton = document.createElement("button");
+
+    reportsButton.className = "nav-link";
+    reportsButton.textContent = "📋 My Reports";
+
+    reportsButton.addEventListener("click", function () {
+        showPage("myReports", reportsButton);
+    });
+
+    const sidebarBottom = sidebar.querySelector(".sidebar-bottom");
+
+    if (sidebarBottom) {
+        sidebar.insertBefore(reportsButton, sidebarBottom);
+    }
+
+    const page = document.createElement("section");
+
+    page.id = "myReportsPage";
+    page.className = "page";
+    page.hidden = true;
+
+    page.innerHTML = `
+        <div class="page-heading">
+            <span class="badge">SMART ITEM RECOVERY</span>
+            <h1>My Reports</h1>
+            <p class="muted">
+                View all the lost and found items reported by you.
+            </p>
+        </div>
+
+        <div class="section-heading">
+            <h2>Your Reported Items</h2>
+        </div>
+
+        <div id="myReportsContainer">
+            <p class="muted">Your reports will appear here.</p>
+        </div>
+
+        <button
+            type="button"
+            class="btn secondary"
+            id="refreshMyReports">
+            ↻ Refresh Reports
+        </button>
+
+        <p id="myReportsMessage" class="message" role="status"></p>
+    `;
+
+    main.appendChild(page);
+
+    document.getElementById("refreshMyReports")
+        .addEventListener("click", loadMyReports);
+}
+
+
+/* =====================================
+   LOAD MY REPORTS
+===================================== */
+
+async function loadMyReports() {
+
+    const container = document.getElementById("myReportsContainer");
+    const message = document.getElementById("myReportsMessage");
+
+    if (!container) return;
+
+    if (typeof window.finditLoadMyReports !== "function") {
+        container.textContent = "Firebase is not ready.";
+        return;
+    }
+
+    container.innerHTML =
+        '<p class="muted">Loading your reports...</p>';
+
+    try {
+
+        const reports = await window.finditLoadMyReports();
+
+        renderMyReportItems(reports);
+
+        if (message) {
+            message.textContent = "Your reports have been updated.";
+        }
+
+    } catch (error) {
+
+        console.error("My Reports Error:", error);
+
+        container.textContent = "Unable to load your reports.";
+
+        if (message) {
+            message.textContent = error.message;
+        }
+    }
+}
+
+
+/* =====================================
+   RENDER MY REPORTS
+===================================== */
+
+function renderMyReportItems(reports) {
+
+    const container = document.getElementById("myReportsContainer");
+
+    if (!container) return;
+
+    if (!Array.isArray(reports) || reports.length === 0) {
+
+        container.innerHTML = `
+            <div class="panel">
+                <h3>📭 No Reports Yet</h3>
+                <p class="muted">
+                    Items reported by you will appear here.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    container.innerHTML = reports.map(function (item) {
+
+        const name = escapeHTML(item.name || "Unknown Item");
+        const location = escapeHTML(item.location || "Not specified");
+        const description = escapeHTML(
+            item.description || "No description provided"
+        );
+
+        const type = item.type === "found" ? "found" : "lost";
+
+        const status = item.claimed === true
+            ? "✓ Claimed"
+            : "Active";
+
+        return `
+            <div class="panel claim-card">
+                <span class="status ${type}">
+                    ${type === "lost" ? "🔴 Lost Item" : "🟢 Found Item"}
+                </span>
+
+                <h3>${name}</h3>
+
+                <p>📍 ${location}</p>
+                <p>${description}</p>
+
+                <p>
+                    Report Status:
+                    <strong>${status}</strong>
+                </p>
+            </div>
+        `;
+
+    }).join("");
+}
 
 function openItems(type, clickedButton) {
 
