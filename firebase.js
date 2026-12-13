@@ -26,9 +26,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
 
-/* =====================================
-   FIREBASE CONFIG
-===================================== */
+/* FIREBASE CONFIG */
 
 const firebaseConfig = {
     apiKey: "AIzaSyDoYJUIQTBppnUvsOpYUekUjEXddvmASPo",
@@ -41,9 +39,7 @@ const firebaseConfig = {
 };
 
 
-/* =====================================
-   INITIALIZE FIREBASE
-===================================== */
+/* INITIALIZE */
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -52,25 +48,34 @@ const auth = getAuth(app);
 console.log("FindIt Firebase initialized!");
 
 
-/* =====================================
-   AUTH ELEMENTS
-===================================== */
+/* NOTIFICATION HELPER */
+
+function notify(title, message, type = "success") {
+
+    if (typeof window.showFinditNotification === "function") {
+        window.showFinditNotification(title, message, type);
+    } else {
+        const authMessage = document.getElementById("authMessage");
+
+        if (authMessage) {
+            authMessage.textContent = title + " " + message;
+        }
+    }
+}
+
+
+/* AUTH ELEMENTS */
 
 const signupForm = document.getElementById("signupForm");
 const loginForm = document.getElementById("loginForm");
 const authMessage = document.getElementById("authMessage");
 
-
 function showAuthMessage(message) {
-    if (authMessage) {
-        authMessage.textContent = message;
-    }
+    if (authMessage) authMessage.textContent = message;
 }
 
 
-/* =====================================
-   SIGNUP
-===================================== */
+/* SIGNUP */
 
 if (signupForm) {
 
@@ -82,7 +87,14 @@ if (signupForm) {
         const email = document.getElementById("signupEmail").value.trim();
         const password = document.getElementById("signupPassword").value;
 
+        const button = signupForm.querySelector('button[type="submit"]');
+
         try {
+
+            if (button) {
+                button.disabled = true;
+                button.textContent = "Creating Account...";
+            }
 
             showAuthMessage("Creating your account...");
 
@@ -100,21 +112,40 @@ if (signupForm) {
                 window.updateUserInterface(result.user);
             }
 
-            showAuthMessage("Account created successfully!");
             signupForm.reset();
+
+            notify(
+                "Account Created!",
+                "Your FindIt account is ready.",
+                "success"
+            );
+
+            showAuthMessage("Account created successfully!");
 
         } catch (error) {
 
             console.error("Signup Error:", error);
+
+            notify(
+                "Signup Failed",
+                error.message,
+                "error"
+            );
+
             showAuthMessage("Signup Error: " + error.message);
+
+        } finally {
+
+            if (button) {
+                button.disabled = false;
+                button.textContent = "Sign Up";
+            }
         }
     });
 }
 
 
-/* =====================================
-   LOGIN
-===================================== */
+/* LOGIN */
 
 if (loginForm) {
 
@@ -125,7 +156,14 @@ if (loginForm) {
         const email = document.getElementById("loginEmail").value.trim();
         const password = document.getElementById("loginPassword").value;
 
+        const button = loginForm.querySelector('button[type="submit"]');
+
         try {
+
+            if (button) {
+                button.disabled = true;
+                button.textContent = "Logging In...";
+            }
 
             showAuthMessage("Logging in...");
 
@@ -135,36 +173,73 @@ if (loginForm) {
                 password
             );
 
-            showAuthMessage("Login successful!");
             loginForm.reset();
 
             if (typeof window.updateUserInterface === "function") {
                 window.updateUserInterface(result.user);
             }
 
+            notify(
+                "Welcome Back!",
+                "You have successfully logged in.",
+                "success"
+            );
+
+            showAuthMessage("Login successful!");
+
         } catch (error) {
 
             console.error("Login Error:", error);
+
+            notify(
+                "Login Failed",
+                error.message,
+                "error"
+            );
+
             showAuthMessage("Login Error: " + error.message);
+
+        } finally {
+
+            if (button) {
+                button.disabled = false;
+                button.textContent = "Login";
+            }
         }
     });
 }
 
 
-/* =====================================
-   LOGOUT
-===================================== */
+/* LOGOUT */
 
 window.finditLogout = async function () {
 
-    await signOut(auth);
-    showAuthMessage("You have logged out successfully.");
+    try {
+
+        await signOut(auth);
+
+        notify(
+            "Logged Out!",
+            "You have safely logged out.",
+            "success"
+        );
+
+        showAuthMessage("You have logged out successfully.");
+
+    } catch (error) {
+
+        notify(
+            "Logout Failed",
+            error.message,
+            "error"
+        );
+
+        throw error;
+    }
 };
 
 
-/* =====================================
-   AUTH STATE
-===================================== */
+/* AUTH STATE */
 
 onAuthStateChanged(auth, function (user) {
 
@@ -174,9 +249,7 @@ onAuthStateChanged(auth, function (user) {
 });
 
 
-/* =====================================
-   SAVE ITEM + PRIVATE CONTACT
-===================================== */
+/* SAVE ITEM + PRIVATE CONTACT */
 
 window.finditSaveItem = async function (item) {
 
@@ -226,9 +299,7 @@ window.finditSaveItem = async function (item) {
 };
 
 
-/* =====================================
-   LOAD ITEMS
-===================================== */
+/* LOAD ITEMS */
 
 window.finditLoadItems = async function () {
 
@@ -237,7 +308,6 @@ window.finditLoadItems = async function () {
     const snapshot = await getDocs(collection(db, "items"));
 
     return snapshot.docs.map(function (document) {
-
         return {
             id: document.id,
             ...document.data()
@@ -246,9 +316,7 @@ window.finditLoadItems = async function () {
 };
 
 
-/* =====================================
-   CREATE CLAIM REQUEST
-===================================== */
+/* CREATE CLAIM REQUEST */
 
 window.finditCreateClaim = async function (item) {
 
@@ -322,9 +390,7 @@ window.finditCreateClaim = async function (item) {
 };
 
 
-/* =====================================
-   LOAD MY CLAIMS
-===================================== */
+/* LOAD MY CLAIMS */
 
 window.finditLoadMyClaims = async function () {
 
@@ -354,7 +420,6 @@ window.finditLoadMyClaims = async function () {
     const claims = [];
 
     sentSnapshot.forEach(function (document) {
-
         claims.push({
             id: document.id,
             ...document.data(),
@@ -363,7 +428,6 @@ window.finditLoadMyClaims = async function () {
     });
 
     receivedSnapshot.forEach(function (document) {
-
         claims.push({
             id: document.id,
             ...document.data(),
@@ -375,9 +439,7 @@ window.finditLoadMyClaims = async function () {
 };
 
 
-/* =====================================
-   ACCEPT / REJECT CLAIM
-===================================== */
+/* ACCEPT / REJECT CLAIM */
 
 window.finditUpdateClaimStatus = async function (claimId, status) {
 
@@ -446,9 +508,7 @@ window.finditUpdateClaimStatus = async function (claimId, status) {
 };
 
 
-/* =====================================
-   GET CONTACT AFTER ACCEPTANCE
-===================================== */
+/* GET CONTACT AFTER ACCEPTANCE */
 
 window.finditGetAcceptedContact = async function (claimId) {
 
@@ -497,9 +557,7 @@ window.finditGetAcceptedContact = async function (claimId) {
 };
 
 
-/* =====================================
-   LOAD MY REPORTED ITEMS
-===================================== */
+/* LOAD MY REPORTED ITEMS */
 
 window.finditLoadMyReports = async function () {
 
@@ -517,7 +575,6 @@ window.finditLoadMyReports = async function () {
     const snapshot = await getDocs(reportsQuery);
 
     return snapshot.docs.map(function (document) {
-
         return {
             id: document.id,
             ...document.data()
@@ -526,9 +583,7 @@ window.finditLoadMyReports = async function () {
 };
 
 
-/* =====================================
-   MARK ITEM AS RETURNED
-===================================== */
+/* MARK ITEM AS RETURNED */
 
 window.finditMarkAsReturned = async function (itemId) {
 
@@ -575,3 +630,4 @@ window.finditMarkAsReturned = async function (itemId) {
 
 console.log("FindIt My Reports System Ready!");
 console.log("FindIt Private Contact System Ready!");
+console.log("FindIt Universal Notifications Firebase Ready!");
